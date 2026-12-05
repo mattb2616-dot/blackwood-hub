@@ -1,0 +1,59 @@
+<script lang="ts">
+  import { hub, type Layout, type View } from '../lib/hub.svelte';
+  import { LIST_NAMES } from '../lib/google';
+  let { open = $bindable(false) }: { open: boolean } = $props();
+  let dlg: HTMLDialogElement;
+  $effect(() => {
+    if (open && !dlg.open) dlg.showModal();
+    if (!open && dlg.open) dlg.close();
+  });
+  const layouts: [Layout, string][] = [['planner', 'Planner'], ['kitchen', 'Kitchen'], ['calm', 'Calm']];
+  const views: [View, string][] = [['auto', 'Automatic'], ['wall', 'Wall screen'], ['phone', 'Phone']];
+  function tweak(id: string, key: 'name' | 'colour' | 'show', value: string | boolean) {
+    hub.settings.people[id] = { ...hub.settings.people[id], [key]: value };
+    hub.saveSettings();
+  }
+</script>
+
+<dialog bind:this={dlg} onclose={() => (open = false)}>
+  <h3>Settings</h3>
+
+  <h4>Google account</h4>
+  {#if hub.source.kind === 'google' || hub.settings.connected}
+    <p>Connected. Calendars come from this account, and the lists are the “{LIST_NAMES.shop}” and “{LIST_NAMES.jobs}” lists in Google Tasks.</p>
+    <button class="rbtn" onclick={() => hub.disconnect()}>Disconnect</button>
+  {:else if hub.canConnect}
+    <p>Showing sample data. Sign in with the family Google account to see your real calendar and lists.</p>
+    <button class="rbtn on" onclick={() => hub.connect()}>Connect Google</button>
+  {:else}
+    <p>Showing sample data. Google isn’t set up for this copy of the app yet.</p>
+  {/if}
+
+  <h4>Screen</h4>
+  <div class="row">{#each views as [v, label]}<button class="rbtn" class:on={hub.settings.view === v} onclick={() => { hub.settings.view = v; hub.saveSettings(); }}>{label}</button>{/each}</div>
+  <h4>Wall layout</h4>
+  <div class="row">{#each layouts as [l, label]}<button class="rbtn" class:on={hub.settings.layout === l} onclick={() => { hub.settings.layout = l; hub.saveSettings(); }}>{label}</button>{/each}</div>
+
+  <h4>People and calendars</h4>
+  {#each hub.people as p (p.id)}
+    <label class="person">
+      <input type="checkbox" checked={p.show} onchange={(e) => { tweak(p.id, 'show', e.currentTarget.checked); hub.refresh(); }} aria-label={`Show ${p.name}`} />
+      <input type="color" value={p.colour} oninput={(e) => tweak(p.id, 'colour', e.currentTarget.value)} aria-label={`Colour for ${p.name}`} />
+      <input type="text" value={p.name} onchange={(e) => tweak(p.id, 'name', e.currentTarget.value || p.name)} aria-label="Name" />
+    </label>
+  {/each}
+
+  <p style="text-align:right;margin-top:16px"><button class="rbtn" onclick={() => (open = false)}>Done</button></p>
+</dialog>
+
+<style>
+  dialog { border: 0; border-radius: 18px; padding: 20px; width: min(560px, 94vw); max-height: 90dvh; background: var(--bg); color: var(--ink); }
+  dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+  h3 { margin: 0 0 4px; font-size: 22px; }
+  h4 { margin: 18px 0 8px; font-size: 15px; color: var(--soft); font-weight: 600; }
+  p { margin: 0 0 10px; font-size: 15px; }
+  .person { display: flex; gap: 10px; align-items: center; margin: 6px 0; }
+  .person input[type='text'] { flex: 1; font-size: 16px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }
+  .person input[type='color'] { width: 44px; height: 36px; border: 0; background: none; padding: 0; }
+  .person input[type='checkbox'] { width: 22px; height: 22px; accent-color: var(--acc); }
+</style>

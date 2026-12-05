@@ -1,0 +1,35 @@
+# Blackwood Hub
+
+The Blackwood family dashboard: today's plans, the week ahead, a shared shopping list and jobs list, and (later) heating, music and photos. One web app that installs on Android phones from Chrome and runs full screen on a kitchen wall screen.
+
+## What works today
+
+- **Calendar:** reads Google Calendar, one colour per calendar/person. Today, tomorrow and the week ahead.
+- **Shopping and Jobs lists:** stored in Google Tasks (lists called "Shopping" and "Jobs", created on first use), so they also work from the Google Tasks app.
+- **Voice:** tap the mic and say "add milk to the shopping list" (Chrome on Android).
+- **Layouts:** phone layout, plus three wall-screen layouts (Planner, Kitchen, Calm) chosen in Settings.
+- **Sample data:** until Google is connected, the app shows realistic sample data.
+
+Heating (Hive), music (Sonos) and photos are previews with sample data for now. See [docs/roadmap.md](docs/roadmap.md).
+
+## Run it locally
+
+Needs Node.js 22 or later.
+
+```sh
+npm install
+cp .env.example .env   # then paste your Google client ID (docs/google-setup.md)
+npm run dev            # http://localhost:5173
+```
+
+Checks: `npm test` (unit tests), `npm run check` (types), `npm run build`.
+
+## How it fits together
+
+- Svelte 5 + TypeScript, built with Vite, made installable with `vite-plugin-pwa`.
+- Runs entirely in the browser. Google sign-in uses Google Identity Services; the access token lasts about an hour, after which the app shows a one-tap **Reconnect** button.
+- `src/lib/types.ts` defines a `DataSource`; `sample.ts` and `google.ts` implement it. Adding Home Assistant later means adding another source.
+
+## The family Google account
+
+Google Tasks lists can't be shared between Google accounts. So both phones sign in to **one household Google account**, and each person shares their own calendar with it (Google Calendar → Settings → Share with specific people). The app then shows every calendar that account can see.

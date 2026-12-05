@@ -1,0 +1,76 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { hub } from './lib/hub.svelte';
+  import Clock from './components/Clock.svelte';
+  import Today from './components/Today.svelte';
+  import Week from './components/Week.svelte';
+  import List from './components/List.svelte';
+  import Heating from './components/Heating.svelte';
+  import Music from './components/Music.svelte';
+  import Photos from './components/Photos.svelte';
+  import Voice from './components/Voice.svelte';
+  import Settings from './components/Settings.svelte';
+
+  let width = $state(window.innerWidth);
+  let height = $state(window.innerHeight);
+  let settingsOpen = $state(false);
+  const wall = $derived(hub.settings.view === 'wall' || (hub.settings.view === 'auto' && width >= 1100 && width > height));
+
+  const AREAS: Record<string, string> = {
+    planner: '"head head head head" "today week week shop" "today week week jobs" "heat music photo jobs"',
+    kitchen: '"head head head head" "today shop jobs photo" "today shop jobs photo" "heat music week week"',
+    calm: '"head head head head" "photo photo photo today" "photo photo photo shop" "heat music week jobs"'
+  };
+
+  onMount(() => {
+    hub.start();
+  });
+</script>
+
+<svelte:window bind:innerWidth={width} bind:innerHeight={height} />
+
+{#if !wall}
+  <header>
+    <h1>Blackwood Hub</h1>
+    <button class="menu" onclick={() => (settingsOpen = true)} aria-label="Settings">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z" /></svg>
+    </button>
+  </header>
+{/if}
+
+<main class:wall class:phone={!wall} style:grid-template-areas={wall ? AREAS[hub.settings.layout] : null}>
+  <div style:grid-area={wall ? "head" : null} class="headwrap">
+    <Clock />
+    {#if wall}<Voice inline /><button class="gear" onclick={() => (settingsOpen = true)} aria-label="Settings">⚙</button>{/if}
+  </div>
+  <div style:grid-area={wall ? "today" : null}><Today /></div>
+  <div style:grid-area={wall ? "shop" : null}><List kind="shop" /></div>
+  <div style:grid-area={wall ? "jobs" : null}><List kind="jobs" /></div>
+  <div style:grid-area={wall ? "week" : null}><Week /></div>
+  <div style:grid-area={wall ? "heat" : null}><Heating /></div>
+  <div style:grid-area={wall ? "music" : null}><Music /></div>
+  <div style:grid-area={wall ? "photo" : null}><Photos /></div>
+</main>
+
+{#if hub.source.kind === 'sample' && !wall}
+  <p class="sample">Showing sample data. {#if hub.canConnect}<button onclick={() => hub.connect()}>Connect Google</button>{/if}</p>
+{/if}
+
+{#if !wall}<Voice />{/if}
+<Settings bind:open={settingsOpen} />
+
+<style>
+  header { background: var(--acc); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: max(12px, env(safe-area-inset-top)) 16px 12px; position: sticky; top: 0; z-index: 5; }
+  h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+  .menu { border: 0; background: none; color: #fff; width: 44px; height: 44px; display: grid; place-items: center; }
+  main { display: grid; gap: 12px; }
+  main > div { display: flex; flex-direction: column; min-height: 0; }
+  main > div > :global(.tile) { flex: 1; }
+  main.phone { grid-template-columns: minmax(0, 1fr); max-width: 560px; margin: 0 auto; padding: 14px 14px 110px; }
+  main.wall { height: 100dvh; padding: 14px; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: 82px repeat(3, minmax(0, 1fr)); }
+  .headwrap { flex-direction: row !important; align-items: center; }
+  .headwrap > :global(.head) { flex: 1; }
+  .gear { border: 0; background: none; color: var(--soft); font-size: 26px; width: 48px; height: 48px; }
+  .sample { text-align: center; color: var(--soft); font-size: 14px; margin: -96px 0 110px; }
+  .sample button { border: 0; background: none; color: var(--acc); font-weight: 700; text-decoration: underline; }
+</style>

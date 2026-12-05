@@ -1,0 +1,36 @@
+# Setting up Google (about 15 minutes, one time)
+
+The app needs permission from Google to read the calendar and use Google Tasks. You create that permission in a free Google Cloud project. No card details are needed.
+
+Do this while signed in to the **household Google account** (see the README).
+
+## 1. Create a project
+
+1. Go to <https://console.cloud.google.com/> and accept the terms if asked.
+2. Click the project picker at the top, then **New project**. Name it `Blackwood Hub` and click **Create**.
+
+## 2. Turn on the two APIs
+
+1. Open <https://console.cloud.google.com/apis/library/calendar-json.googleapis.com> and click **Enable**.
+2. Open <https://console.cloud.google.com/apis/library/tasks.googleapis.com> and click **Enable**.
+
+## 3. Register the app with Google sign-in
+
+1. Open <https://console.cloud.google.com/auth/overview> and click **Get started**.
+2. App name: `Blackwood Hub`. Support email: the household account. Click **Next**.
+3. Audience: choose **External**. Click **Next**.
+4. Contact email: the household account. Finish and click **Create**.
+5. Go to **Audience** in the left menu. Under **Test users**, click **Add users** and add the household account's email address. Leave the app in **Testing**: that's fine for family use.
+
+## 4. Create the client ID
+
+1. Go to **Clients** in the left menu and click **Create client**.
+2. Application type: **Web application**. Name: `Blackwood Hub`.
+3. Under **Authorized JavaScript origins**, add:
+   - the app's web address (Claude will give you this, for example `https://something.pages.dev`)
+   - `http://localhost:5173` (for testing on a computer)
+4. Click **Create**. Copy the **Client ID** (it ends in `.apps.googleusercontent.com`) and send it to Claude. It isn't secret, so it's fine to paste in chat. You don't need the client secret.
+
+## 5. First sign-in
+
+Open the app, tap **Connect Google**, and sign in with the household account. Google will warn that the app isn't verified: tap **Continue**. That warning is normal for a private family app in Testing mode.

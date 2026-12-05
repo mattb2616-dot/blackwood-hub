@@ -2,9 +2,11 @@
 
 The app needs permission from Google to read the calendar and use Google Tasks. You create that permission in a free Google Cloud project. No card details are needed.
 
-Do this while signed in to the **household Google account** (see the README).
+You can create the project on your own Google account. Just add the household account as a test user in step 3, because that's the account the app signs in with.
 
 ## 1. Create a project
+
+Google Cloud only opens for accounts with two-step verification. If you see "Google Cloud access blocked", turn it on at <https://myaccount.google.com/signinoptions/twosv>, wait a few minutes and refresh.
 
 1. Go to <https://console.cloud.google.com/> and accept the terms if asked.
 2. Click the project picker at the top, then **New project**. Name it `Blackwood Hub` and click **Create**.

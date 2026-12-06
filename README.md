@@ -10,7 +10,7 @@ The Blackwood family dashboard: today's plans, the week ahead, a shared shopping
 - **Layouts:** phone layout, plus three wall-screen layouts (Planner, Kitchen, Calm) chosen in Settings.
 - **Sample data:** until Google is connected, the app shows realistic sample data.
 
-Heating (Hive), music (Sonos) and photos are previews with sample data for now. See [docs/roadmap.md](docs/roadmap.md).
+Photos come from Google Photos (Settings > Photos). Heating (Hive) and music (Sonos) are previews with sample data for now. See [docs/roadmap.md](docs/roadmap.md).
 
 ## Run it locally
 

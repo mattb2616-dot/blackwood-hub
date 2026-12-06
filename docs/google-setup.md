@@ -11,10 +11,11 @@ Google Cloud only opens for accounts with two-step verification. If you see "Goo
 1. Go to <https://console.cloud.google.com/> and accept the terms if asked.
 2. Click the project picker at the top, then **New project**. Name it `Blackwood Hub` and click **Create**.
 
-## 2. Turn on the two APIs
+## 2. Turn on the APIs
 
 1. Open <https://console.cloud.google.com/apis/library/calendar-json.googleapis.com> and click **Enable**.
 2. Open <https://console.cloud.google.com/apis/library/tasks.googleapis.com> and click **Enable**.
+3. For photos: open <https://console.cloud.google.com/apis/library/photospicker.googleapis.com> and click **Enable**.
 
 ## 3. Register the app with Google sign-in
 
@@ -36,3 +37,7 @@ Google Cloud only opens for accounts with two-step verification. If you see "Goo
 ## 5. First sign-in
 
 Open the app, tap **Connect Google**, and sign in with the household account. Google will warn that the app isn't verified: tap **Continue**. That warning is normal for a private family app in Testing mode.
+
+## 6. Photos (optional)
+
+In the app, open Settings and tap **Connect Google Photos**. Choose the Google account that has your photos. It can be your own account, but it must be listed as a test user (step 3). Then tap **Open Google Photos**, pick photos, and tap **Done**. The app saves a copy of each photo on that device for the slideshow, so do this once on each device that should show photos.

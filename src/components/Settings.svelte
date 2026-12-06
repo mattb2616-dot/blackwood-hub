@@ -1,10 +1,14 @@
 <script lang="ts">
   import { hub, type Layout, type View } from '../lib/hub.svelte';
-  import { LIST_NAMES } from '../lib/google';
+  import { LIST_NAMES, preloadGoogle } from '../lib/google';
+  import { photos, MAX_PHOTOS } from '../lib/photos.svelte';
   let { open = $bindable(false) }: { open: boolean } = $props();
   let dlg: HTMLDialogElement;
   $effect(() => {
-    if (open && !dlg.open) dlg.showModal();
+    if (open && !dlg.open) {
+      dlg.showModal();
+      preloadGoogle();
+    }
     if (!open && dlg.open) dlg.close();
   });
   const layouts: [Layout, string][] = [['planner', 'Planner'], ['kitchen', 'Kitchen'], ['calm', 'Calm']];
@@ -29,6 +33,21 @@
     <p>Showing sample data. Google isn’t set up for this copy of the app yet.</p>
   {/if}
 
+  <h4>Photos</h4>
+  <p>
+    {photos.ids.length ? `${photos.ids.length} photo${photos.ids.length === 1 ? '' : 's'} saved on this device.` : 'Using sample pictures.'}
+    Choose photos from any Google account. Copies are kept on this device only (up to {MAX_PHOTOS}).
+  </p>
+  <div class="row">
+    {#if photos.ready}
+      <button class="rbtn on" disabled={photos.busy} onclick={() => photos.pick()}>Open Google Photos</button>
+    {:else}
+      <button class="rbtn on" disabled={photos.busy} onclick={() => photos.connect()}>Connect Google Photos</button>
+    {/if}
+    {#if photos.ids.length}<button class="rbtn" disabled={photos.busy} onclick={() => photos.clear()}>Remove all</button>{/if}
+  </div>
+  {#if photos.status}<p class="note" role="status">{photos.status}</p>{/if}
+
   <h4>Screen</h4>
   <div class="row">{#each views as [v, label]}<button class="rbtn" class:on={hub.settings.view === v} onclick={() => { hub.settings.view = v; hub.saveSettings(); }}>{label}</button>{/each}</div>
   <h4>Wall layout</h4>
@@ -52,6 +71,7 @@
   h3 { margin: 0 0 4px; font-size: 22px; }
   h4 { margin: 18px 0 8px; font-size: 15px; color: var(--soft); font-weight: 600; }
   p { margin: 0 0 10px; font-size: 15px; }
+  .note { margin-top: 8px; color: var(--soft); }
   .person { display: flex; gap: 10px; align-items: center; margin: 6px 0; }
   .person input[type='text'] { flex: 1; font-size: 16px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }
   .person input[type='color'] { width: 44px; height: 36px; border: 0; background: none; padding: 0; }

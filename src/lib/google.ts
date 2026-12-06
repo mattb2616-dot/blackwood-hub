@@ -61,26 +61,33 @@ export function savedToken(): Stored | null {
   }
 }
 
-/**
- * Asks Google for an access token. Must be called from a tap (it opens a popup).
- * Tokens last about an hour; after the first consent, later sign-ins are a single tap.
- */
+/** Signs in the household account. Tokens last about an hour; after the first consent, later sign-ins are a single tap. */
 export async function signIn(firstTime: boolean): Promise<Stored> {
+  const r = await requestToken(SCOPES, firstTime ? 'consent' : '');
+  localStorage.setItem(TOKEN_KEY, JSON.stringify(r));
+  return r;
+}
+
+/** Starts loading Google sign-in early, so a later tap can open its popup straight away. */
+export function preloadGoogle() {
+  if (CLIENT_ID) loadGis().catch(() => {});
+}
+
+/** Asks Google for an access token for the given scopes. Must be called from a tap (it opens a popup). */
+export async function requestToken(scope: string, prompt: string): Promise<Stored> {
   if (!CLIENT_ID) throw new Error('No Google client ID set. See docs/google-setup.md.');
   await loadGis();
   return new Promise((resolve, reject) => {
     const client = window.google!.accounts.oauth2.initTokenClient({
       client_id: CLIENT_ID,
-      scope: SCOPES,
+      scope,
       callback: (r) => {
         if (!r.access_token) return reject(new Error(r.error ?? 'Sign-in was cancelled'));
-        const s = { token: r.access_token, expires: Date.now() + (r.expires_in ?? 3600) * 1000 };
-        localStorage.setItem(TOKEN_KEY, JSON.stringify(s));
-        resolve(s);
+        resolve({ token: r.access_token, expires: Date.now() + (r.expires_in ?? 3600) * 1000 });
       },
       error_callback: (e) => reject(new Error(e.type === 'popup_closed' ? 'Sign-in was cancelled' : 'Sign-in failed'))
     });
-    client.requestAccessToken({ prompt: firstTime ? 'consent' : '' });
+    client.requestAccessToken({ prompt });
   });
 }
 

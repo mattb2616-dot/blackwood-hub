@@ -10,6 +10,8 @@
   import Photos from './components/Photos.svelte';
   import Voice from './components/Voice.svelte';
   import Settings from './components/Settings.svelte';
+  import MyTasks from './components/MyTasks.svelte';
+  import { todoist } from './lib/todoist.svelte';
 
   let width = $state(window.innerWidth);
   let height = $state(window.innerHeight);
@@ -45,7 +47,7 @@
   </div>
   <div style:grid-area={wall ? "today" : null}><Today /></div>
   <div style:grid-area={wall ? "shop" : null}><List kind="shop" /></div>
-  <div style:grid-area={wall ? "jobs" : null}><List kind="jobs" /></div>
+  <div style:grid-area={wall ? "jobs" : null} class="stack"><List kind="jobs" />{#if todoist.on}<MyTasks />{/if}</div>
   <div style:grid-area={wall ? "week" : null}><Week /></div>
   <div style:grid-area={wall ? "heat" : null}><Heating /></div>
   <div style:grid-area={wall ? "music" : null}><Music /></div>
@@ -68,6 +70,8 @@
   main > div > :global(.tile) { flex: 1; }
   main.phone { grid-template-columns: minmax(0, 1fr); max-width: 560px; margin: 0 auto; padding: 14px 14px 110px; }
   main.wall { height: 100dvh; padding: 14px; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: 82px repeat(3, minmax(0, 1fr)); }
+  .stack { gap: 12px; }
+  .stack > :global(.tile) { min-height: 0; flex-basis: 0; }
   .headwrap { flex-direction: row !important; align-items: center; }
   .headwrap > :global(.head) { flex: 1; }
   .gear { border: 0; background: none; color: var(--soft); font-size: 26px; width: 48px; height: 48px; }

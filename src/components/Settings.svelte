@@ -2,6 +2,9 @@
   import { hub, type Layout, type View } from '../lib/hub.svelte';
   import { LIST_NAMES, preloadGoogle } from '../lib/google';
   import { photos, MAX_PHOTOS } from '../lib/photos.svelte';
+  import { todoist, DEFAULT_FILTER } from '../lib/todoist.svelte';
+  let tdToken = $state(todoist.saved?.token ?? '');
+  let tdFilter = $state(todoist.saved?.filter ?? DEFAULT_FILTER);
   let { open = $bindable(false) }: { open: boolean } = $props();
   let dlg: HTMLDialogElement;
   $effect(() => {
@@ -48,6 +51,16 @@
   </div>
   {#if photos.status}<p class="note" role="status">{photos.status}</p>{/if}
 
+  <h4>My tasks (Todoist)</h4>
+  <p>Shows your own Todoist tasks on this device only. Find your API token in Todoist: Settings &gt; Integrations &gt; Developer.</p>
+  <label class="field">API token <input type="password" bind:value={tdToken} autocomplete="off" placeholder="Paste your Todoist API token" /></label>
+  <label class="field">Show <input type="text" bind:value={tdFilter} placeholder={DEFAULT_FILTER} /></label>
+  <div class="row">
+    <button class="rbtn on" onclick={() => todoist.save(tdToken, tdFilter)}>{todoist.on ? 'Update' : 'Show My tasks'}</button>
+    {#if todoist.on}<button class="rbtn" onclick={() => { tdToken = ''; todoist.save('', ''); }}>Turn off</button>{/if}
+  </div>
+  {#if todoist.error}<p class="note" role="status">{todoist.error}</p>{/if}
+
   <h4>Screen</h4>
   <div class="row">{#each views as [v, label]}<button class="rbtn" class:on={hub.settings.view === v} onclick={() => { hub.settings.view = v; hub.saveSettings(); }}>{label}</button>{/each}</div>
   <h4>Wall layout</h4>
@@ -71,6 +84,8 @@
   h3 { margin: 0 0 4px; font-size: 22px; }
   h4 { margin: 18px 0 8px; font-size: 15px; color: var(--soft); font-weight: 600; }
   p { margin: 0 0 10px; font-size: 15px; }
+  .field { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--soft); margin-bottom: 8px; }
+  .field input { font-size: 16px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
   .note { margin-top: 8px; color: var(--soft); }
   .person { display: flex; gap: 10px; align-items: center; margin: 6px 0; }
   .person input[type='text'] { flex: 1; font-size: 16px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }

@@ -71,7 +71,8 @@
   main.phone { grid-template-columns: minmax(0, 1fr); max-width: 560px; margin: 0 auto; padding: 14px 14px 110px; }
   main.wall { height: 100dvh; padding: 14px; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: 82px repeat(3, minmax(0, 1fr)); }
   .stack { gap: 12px; }
-  .stack > :global(.tile) { min-height: 0; flex-basis: 0; }
+  main.phone .stack > :global(.tile) { flex: none; }
+  main.wall .stack > :global(.tile) { min-height: 0; flex-basis: 0; }
   .headwrap { flex-direction: row !important; align-items: center; }
   .headwrap > :global(.head) { flex: 1; }
   .gear { border: 0; background: none; color: var(--soft); font-size: 26px; width: 48px; height: 48px; }

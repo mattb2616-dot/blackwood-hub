@@ -29,7 +29,7 @@ Google Cloud only opens for accounts with two-step verification. If you see "Goo
 1. Go to **Clients** in the left menu and click **Create client**.
 2. Application type: **Web application**. Name: `Blackwood Hub`.
 3. Under **Authorized JavaScript origins**, add:
-   - the app's web address (Claude will give you this, for example `https://something.pages.dev`)
+   - `https://mattb2616-dot.github.io` (the app's web address, with nothing after .io)
    - `http://localhost:5173` (for testing on a computer)
 4. Click **Create**. Copy the **Client ID** (it ends in `.apps.googleusercontent.com`) and send it to Claude. It isn't secret, so it's fine to paste in chat. You don't need the client secret.
 

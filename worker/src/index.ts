@@ -1,0 +1,92 @@
+import { importKey, open, seal } from './crypto';
+
+/*
+ * Keeps Blackwood Hub signed in to Google.
+ *   POST /exchange {code, redirect_uri}  ->  {access_token, expires_in, key}   after a Google sign-in on a device
+ *   POST /refresh  {key}   ->  {access_token, expires_in}        whenever the hour-long token runs out
+ * "key" is the device's Google refresh token, locked with ENC_KEY. Nothing is stored here.
+ * To cut every device off, remove Blackwood Hub at myaccount.google.com/permissions.
+ */
+
+export interface Env {
+  GOOGLE_CLIENT_ID: string;
+  GOOGLE_CLIENT_SECRET: string;
+  ENC_KEY: string;
+  ALLOWED_ORIGINS: string;
+}
+
+interface GoogleToken {
+  access_token?: string;
+  expires_in?: number;
+  refresh_token?: string;
+  scope?: string;
+  error?: string;
+}
+
+function reply(body: unknown, status: number, origin: string | null): Response {
+  const h: Record<string, string> = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
+  if (origin) {
+    h['Access-Control-Allow-Origin'] = origin;
+    h['Access-Control-Allow-Methods'] = 'POST, OPTIONS';
+    h['Access-Control-Allow-Headers'] = 'Content-Type';
+    h['Access-Control-Max-Age'] = '86400';
+    h['Vary'] = 'Origin';
+  }
+  return new Response(body === null ? null : JSON.stringify(body), { status, headers: h });
+}
+
+async function google(env: Env, params: Record<string, string>): Promise<{ status: number; body: GoogleToken }> {
+  const res = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, ...params })
+  });
+  return { status: res.status, body: (await res.json()) as GoogleToken };
+}
+
+export default {
+  async fetch(req: Request, env: Env): Promise<Response> {
+    const origin = req.headers.get('Origin');
+    const allowed = env.ALLOWED_ORIGINS.split(',').map((s) => s.trim());
+    const ok = origin !== null && allowed.includes(origin);
+    const path = new URL(req.url).pathname;
+
+    if (req.method === 'GET' && path === '/') return reply({ service: 'blackwood-hub-auth', ok: true }, 200, null);
+    if (!ok) return reply({ error: 'origin_not_allowed' }, 403, null);
+    if (req.method === 'OPTIONS') return reply(null, 204, origin);
+    if (req.method !== 'POST') return reply({ error: 'method_not_allowed' }, 405, origin);
+
+    let input: { code?: string; key?: string; redirect_uri?: string };
+    try {
+      input = await req.json();
+    } catch {
+      return reply({ error: 'bad_request' }, 400, origin);
+    }
+    const key = await importKey(env.ENC_KEY);
+
+    if (path === '/exchange' && typeof input.code === 'string') {
+      // The app sends Google back to its own page; that address must be on the same site that called us.
+      const back = input.redirect_uri ?? '';
+      if (!back.startsWith(origin + '/')) return reply({ error: 'bad_redirect_uri' }, 400, origin);
+      const g = await google(env, { code: input.code, grant_type: 'authorization_code', redirect_uri: back });
+      if (!g.body.access_token) return reply({ error: g.body.error ?? 'exchange_failed' }, 400, origin);
+      if (!g.body.refresh_token) return reply({ error: 'no_refresh_token' }, 400, origin);
+      return reply(
+        { access_token: g.body.access_token, expires_in: g.body.expires_in ?? 3600, key: await seal(key, g.body.refresh_token) },
+        200,
+        origin
+      );
+    }
+
+    if (path === '/refresh' && typeof input.key === 'string') {
+      const refresh = await open(key, input.key);
+      if (!refresh) return reply({ error: 'bad_key' }, 401, origin);
+      const g = await google(env, { refresh_token: refresh, grant_type: 'refresh_token' });
+      // invalid_grant: the family removed access in their Google account, or it expired. The device must sign in again.
+      if (!g.body.access_token) return reply({ error: g.body.error ?? 'refresh_failed' }, g.body.error === 'invalid_grant' ? 401 : 502, origin);
+      return reply({ access_token: g.body.access_token, expires_in: g.body.expires_in ?? 3600 }, 200, origin);
+    }
+
+    return reply({ error: 'not_found' }, 404, origin);
+  }
+};

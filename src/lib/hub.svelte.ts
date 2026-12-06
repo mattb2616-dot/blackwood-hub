@@ -1,5 +1,17 @@
 import { addDays, startOfDay } from './dates';
-import { AuthExpired, CLIENT_ID, GoogleSource, savedToken, signIn, signOut } from './google';
+import {
+  AUTH_URL,
+  AuthExpired,
+  CLIENT_ID,
+  GoogleSource,
+  finishLongSignIn,
+  hasDeviceKey,
+  renewToken,
+  savedToken,
+  signIn,
+  signOut,
+  startLongSignIn
+} from './google';
 import { SampleSource } from './sample';
 import type { CalEvent, DataSource, ListItem, ListKind, Person } from './types';
 
@@ -54,9 +66,24 @@ class Hub {
   }
 
   async start() {
-    const tok = savedToken();
-    if (this.settings.connected && tok) this.source = new GoogleSource(tok.token);
-    else if (this.settings.connected) this.status = 'expired';
+    try {
+      if (await finishLongSignIn()) {
+        this.settings.connected = true;
+        this.saveSettings();
+      }
+    } catch (e) {
+      this.status = 'error';
+      this.message = e instanceof Error ? e.message : String(e);
+    }
+    let tok = savedToken();
+    if (this.settings.connected && !tok && hasDeviceKey()) tok = await renewToken().catch(() => null);
+    if (this.settings.connected && tok) {
+      this.source = new GoogleSource(tok.token);
+      if (this.status === 'error') this.status = 'idle';
+    } else if (this.settings.connected) {
+      this.status = 'expired';
+      this.message = 'Tap Reconnect to refresh your Google data.';
+    }
     await this.refresh();
     clearInterval(this.timer);
     this.timer = setInterval(() => document.visibilityState === 'visible' && this.refresh(), REFRESH_MS);
@@ -65,10 +92,20 @@ class Hub {
     });
   }
 
-  async refresh() {
+  /** With the sign-in service, swaps in a fresh token before the old one runs out. */
+  private async freshToken(force = false) {
+    if (!(this.source instanceof GoogleSource) || !hasDeviceKey()) return false;
+    if (!force && savedToken()) return true;
+    const s = await renewToken();
+    this.source.setToken(s.token);
+    return true;
+  }
+
+  async refresh(retried = false): Promise<void> {
     if (this.status === 'expired') return;
     this.status = 'loading';
     try {
+      await this.freshToken();
       const people = await this.source.people();
       this.rawPeople = people;
       const from = startOfDay(new Date());
@@ -83,6 +120,16 @@ class Hub {
       this.status = 'idle';
       this.message = '';
     } catch (e) {
+      // A token can be refused early (for example after a password change): try one fresh one before giving up.
+      if (e instanceof AuthExpired && !retried && hasDeviceKey()) {
+        try {
+          await this.freshToken(true);
+          this.status = 'idle';
+          return this.refresh(true);
+        } catch (e2) {
+          return this.fail(e2);
+        }
+      }
       this.fail(e);
     }
   }
@@ -99,6 +146,7 @@ class Hub {
 
   /** Called from a tap: signs in to Google and switches to real data. */
   async connect() {
+    if (AUTH_URL) return startLongSignIn();
     try {
       const s = await signIn(!this.settings.connected);
       this.source = new GoogleSource(s.token);
@@ -127,6 +175,7 @@ class Hub {
     const temp: ListItem = { id: `tmp-${Date.now()}`, title, done: false };
     this.lists[kind] = [temp, ...this.lists[kind]];
     try {
+      await this.freshToken();
       const real = await this.source.add(kind, title);
       this.lists[kind] = this.lists[kind].map((x) => (x.id === temp.id ? real : x));
     } catch (e) {
@@ -139,6 +188,7 @@ class Hub {
     const done = !item.done;
     this.lists[kind] = this.lists[kind].map((x) => (x.id === item.id ? { ...x, done } : x));
     try {
+      await this.freshToken();
       await this.source.setDone(kind, item, done);
     } catch (e) {
       this.lists[kind] = this.lists[kind].map((x) => (x.id === item.id ? { ...x, done: !done } : x));
@@ -150,6 +200,7 @@ class Hub {
     const before = this.lists[kind];
     this.lists[kind] = before.filter((x) => x.id !== item.id);
     try {
+      await this.freshToken();
       await this.source.remove(kind, item);
     } catch (e) {
       this.lists[kind] = before;

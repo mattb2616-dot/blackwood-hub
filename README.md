@@ -27,7 +27,7 @@ Checks: `npm test` (unit tests), `npm run check` (types), `npm run build`.
 ## How it fits together
 
 - Svelte 5 + TypeScript, built with Vite, made installable with `vite-plugin-pwa`.
-- Runs entirely in the browser. Google sign-in uses Google Identity Services; the access token lasts about an hour, after which the app shows a one-tap **Reconnect** button.
+- Runs in the browser. On its own, Google sign-in lasts about an hour and then shows a one-tap **Reconnect** button. With the small sign-in service in `worker/` (Cloudflare Workers, free), devices stay signed in. Setup: [docs/stay-signed-in.md](docs/stay-signed-in.md).
 - `src/lib/types.ts` defines a `DataSource`; `sample.ts` and `google.ts` implement it. Adding Home Assistant later means adding another source.
 
 ## The family Google account

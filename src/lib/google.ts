@@ -29,8 +29,12 @@ declare global {
 }
 
 export const CLIENT_ID: string = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? '';
+/** The family's sign-in service (worker/). When set, devices stay signed in instead of needing Reconnect every hour. */
+export const AUTH_URL: string = (import.meta.env.VITE_AUTH_URL ?? '').replace(/\/$/, '');
 const SCOPES = 'https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/tasks';
 const TOKEN_KEY = 'bh-google-token';
+const DEVICE_KEY = 'bh-google-key';
+const STATE_KEY = 'bh-google-state';
 /** Names of the Google Tasks lists the app uses; created on first use. */
 export const LIST_NAMES: Record<ListKind, string> = { shop: 'Shopping', jobs: 'Jobs' };
 
@@ -91,9 +95,86 @@ export async function requestToken(scope: string, prompt: string): Promise<Store
   });
 }
 
+/* ---- Staying signed in, through the sign-in service ---- */
+
+function remember(token: string, expiresIn: number): Stored {
+  const s = { token, expires: Date.now() + expiresIn * 1000 };
+  localStorage.setItem(TOKEN_KEY, JSON.stringify(s));
+  return s;
+}
+
+/** This device's locked Google key, if it has signed in through the service. */
+export function hasDeviceKey(): boolean {
+  return !!AUTH_URL && !!localStorage.getItem(DEVICE_KEY);
+}
+
+function backHere(): string {
+  return location.origin + import.meta.env.BASE_URL;
+}
+
+/** Sends this page to Google's sign-in; Google sends it back here with a code. */
+export function startLongSignIn() {
+  const state = crypto.randomUUID();
+  localStorage.setItem(STATE_KEY, state);
+  const q = new URLSearchParams({
+    client_id: CLIENT_ID,
+    redirect_uri: backHere(),
+    response_type: 'code',
+    scope: SCOPES,
+    access_type: 'offline',
+    prompt: 'consent',
+    include_granted_scopes: 'true',
+    state
+  });
+  location.assign(`https://accounts.google.com/o/oauth2/v2/auth?${q}`);
+}
+
+async function service<T>(path: string, body: object): Promise<T> {
+  const res = await fetch(`${AUTH_URL}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const out = (await res.json().catch(() => ({}))) as T & { error?: string };
+  if (res.status === 401) throw new AuthExpired('Google sign-in needs doing again');
+  if (!res.ok) throw new Error(`Sign-in service: ${out.error ?? res.status}`);
+  return out;
+}
+
+/**
+ * If Google has just sent this page back after sign-in, swaps the code for a token and this device's key.
+ * Returns true when that happened.
+ */
+export async function finishLongSignIn(): Promise<boolean> {
+  const url = new URL(location.href);
+  const code = url.searchParams.get('code');
+  const state = url.searchParams.get('state');
+  const error = url.searchParams.get('error');
+  if (!AUTH_URL || (!code && !error) || !state) return false;
+  history.replaceState(null, '', backHere());
+  const expected = localStorage.getItem(STATE_KEY);
+  localStorage.removeItem(STATE_KEY);
+  if (error) throw new Error(error === 'access_denied' ? 'Sign-in was cancelled' : `Google said: ${error}`);
+  if (state !== expected) throw new Error('Sign-in didn’t match. Please try again.');
+  const r = await service<{ access_token: string; expires_in: number; key: string }>('/exchange', { code, redirect_uri: backHere() });
+  localStorage.setItem(DEVICE_KEY, r.key);
+  remember(r.access_token, r.expires_in);
+  return true;
+}
+
+/** Gets a fresh hour-long token without anyone tapping. Throws AuthExpired if the device must sign in again. */
+export async function renewToken(): Promise<Stored> {
+  const key = localStorage.getItem(DEVICE_KEY);
+  if (!AUTH_URL || !key) throw new AuthExpired('Google sign-in has expired');
+  try {
+    const r = await service<{ access_token: string; expires_in: number }>('/refresh', { key });
+    return remember(r.access_token, r.expires_in);
+  } catch (e) {
+    if (e instanceof AuthExpired) localStorage.removeItem(DEVICE_KEY);
+    throw e;
+  }
+}
+
 export function signOut() {
   const s = savedToken();
   localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(DEVICE_KEY);
   if (s && window.google) window.google.accounts.oauth2.revoke(s.token);
 }
 
@@ -105,6 +186,10 @@ export class GoogleSource implements DataSource {
   private listIds: Partial<Record<ListKind, string>> = {};
 
   constructor(private token: string) {}
+
+  setToken(token: string) {
+    this.token = token;
+  }
 
   private async api<T>(url: string, init: RequestInit = {}): Promise<T> {
     const res = await fetch(url, {

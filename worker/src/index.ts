@@ -1,9 +1,11 @@
 import { importKey, open, seal } from './crypto';
+import { handleAlexa } from './alexa';
 
 /*
  * Keeps Blackwood Hub signed in to Google.
  *   POST /exchange {code, redirect_uri}  ->  {access_token, expires_in, key}   after a Google sign-in on a device
  *   POST /refresh  {key}   ->  {access_token, expires_in}        whenever the hour-long token runs out
+ *   POST /alexa                                                  the private Alexa skill (see alexa.ts)
  * "key" is the device's Google refresh token, locked with ENC_KEY. Nothing is stored here.
  * To cut every device off, remove Blackwood Hub at myaccount.google.com/permissions.
  */
@@ -13,6 +15,7 @@ export interface Env {
   GOOGLE_CLIENT_SECRET: string;
   ENC_KEY: string;
   ALLOWED_ORIGINS: string;
+  ALEXA_SKILL_ID?: string;
 }
 
 interface GoogleToken {
@@ -52,6 +55,16 @@ export default {
     const path = new URL(req.url).pathname;
 
     if (req.method === 'GET' && path === '/') return reply({ service: 'blackwood-hub-auth', ok: true }, 200, null);
+    if (req.method === 'POST' && path === '/alexa') {
+      let body;
+      try {
+        body = await req.json();
+      } catch {
+        return reply({ error: 'bad_request' }, 400, null);
+      }
+      const out = await handleAlexa(body as Parameters<typeof handleAlexa>[0], env);
+      return reply(out.json, out.status, null);
+    }
     if (!ok) return reply({ error: 'origin_not_allowed' }, 403, null);
     if (req.method === 'OPTIONS') return reply(null, 204, origin);
     if (req.method !== 'POST') return reply({ error: 'method_not_allowed' }, 405, origin);

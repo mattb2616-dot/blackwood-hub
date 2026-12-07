@@ -1,0 +1,96 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "blackwood hub",
+      "intents": [
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        },
+        {
+          "name": "AddShoppingIntent",
+          "slots": [
+            {
+              "name": "item",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "add {item} to the shopping list",
+            "add {item} to shopping",
+            "add {item} to the shopping",
+            "add {item} to my shopping list",
+            "add {item} to our shopping list",
+            "put {item} on the shopping list",
+            "put {item} on the shopping",
+            "we need {item}",
+            "we're out of {item}",
+            "we are out of {item}",
+            "buy {item}"
+          ]
+        },
+        {
+          "name": "AddJobIntent",
+          "slots": [
+            {
+              "name": "item",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "add {item} to jobs",
+            "add {item} to the jobs list",
+            "add {item} to the jobs",
+            "add {item} to the job list",
+            "add {item} to the to do list",
+            "add {item} to the todo list",
+            "add {item} to my to do list",
+            "put {item} on the jobs list",
+            "put {item} on jobs",
+            "remind us to {item}",
+            "we need to {item}"
+          ]
+        },
+        {
+          "name": "ReadShoppingIntent",
+          "slots": [],
+          "samples": [
+            "what's on the shopping list",
+            "what is on the shopping list",
+            "read the shopping list",
+            "what do we need",
+            "what's on the shopping"
+          ]
+        },
+        {
+          "name": "ReadJobsIntent",
+          "slots": [],
+          "samples": [
+            "what's on the jobs list",
+            "what are the jobs",
+            "read the jobs",
+            "what jobs are there",
+            "what's on the to do list"
+          ]
+        }
+      ],
+      "types": []
+    }
+  }
+}

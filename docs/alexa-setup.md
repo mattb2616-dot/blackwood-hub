@@ -37,7 +37,7 @@ Have two tabs open: the Alexa developer console and Google Cloud.
 2. Back in the Alexa console, left menu: **Tools > Account Linking**. Turn on **Do you allow users to link their account to your skill?** Leave the other switches off.
 3. Fill in:
    - Security provider information: **Auth Code Grant**
-   - Your Web Authorization URI: `https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&prompt=consent`
+   - Your Web Authorization URI: `https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&prompt=select_account%20consent`
    - Access Token URI: `https://oauth2.googleapis.com/token`
    - Your Client ID: `776539920099-qgou9gfiommo3f5dteavegfikgucbi3g.apps.googleusercontent.com`
    - Your Secret: the secret from step 1

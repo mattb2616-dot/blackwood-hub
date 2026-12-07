@@ -13,7 +13,7 @@ Have two tabs open: the Alexa developer console and Google Cloud.
 ## 1. Create the skill
 
 1. Go to <https://developer.amazon.com/alexa/console/ask> and sign in with **the same Amazon account as your Echos**. Accept the developer terms if asked (free).
-2. Click **Create Skill**. Name: `Blackwood Hub`. Primary locale: **English (UK)**. Click **Next**.
+2. Click **Create Skill**. Name: `Blackwood Hub`. Primary locale: **English (UK)** (UK Echos ignore an English (US)-only skill; to add UK later use **Tools > Language Settings**, then build the UK model and set its endpoint). Click **Next**.
 3. Experience: **Other**. Model: **Custom**. Hosting: **Provision your own**. Click **Next**.
 4. Template: **Start from scratch**. Click **Next**, then **Create skill**.
 
@@ -37,14 +37,14 @@ Have two tabs open: the Alexa developer console and Google Cloud.
 2. Back in the Alexa console, left menu: **Tools > Account Linking**. Turn on **Do you allow users to link their account to your skill?** Leave the other switches off.
 3. Fill in:
    - Security provider information: **Auth Code Grant**
-   - Your Web Authorization URI: `https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&prompt=select_account%20consent`
+   - Your Web Authorization URI: `https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&prompt=select_account%20consent&login_hint=` followed by the shared Gmail address (the Alexa app's sign-in browser only knows your personal account otherwise)
    - Access Token URI: `https://oauth2.googleapis.com/token`
    - Your Client ID: `776539920099-qgou9gfiommo3f5dteavegfikgucbi3g.apps.googleusercontent.com`
    - Your Secret: the secret from step 1
    - Your Authentication Scheme: **Credentials in request body**
    - Scope: click **+ Add scope** and enter `https://www.googleapis.com/auth/tasks`
 4. Click **Save**. Lower down the page are three **Alexa Redirect URLs**. Copy each one.
-5. In Google Cloud, on the Blackwood Hub client page, add all three under **Authorized redirect URIs** (keep the github.io one). Click **Save**.
+5. In Google Cloud, on the Blackwood Hub client page, add all three under **Authorized redirect URIs** (keep the github.io one). Click **Save**. If linking later shows `redirect_uri_mismatch`, tap **error details** and add the exact `redirect_uri` it shows.
 
 ## 5. Switch it on
 

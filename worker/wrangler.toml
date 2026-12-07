@@ -8,7 +8,7 @@ workers_dev = true
 GOOGLE_CLIENT_ID = "776539920099-qgou9gfiommo3f5dteavegfikgucbi3g.apps.googleusercontent.com"
 ALLOWED_ORIGINS = "https://mattb2616-dot.github.io,http://localhost:5173,http://localhost:4173"
 # The private Alexa skill's ID, from the Alexa developer console. Requests from any other skill are refused.
-ALEXA_SKILL_ID = ""
+ALEXA_SKILL_ID = "amzn1.ask.skill.d0b56cfa-9197-49c6-b94b-0098cb6088e8"
 
 # Secrets, set by the deploy workflow (never in this file):
 #   GOOGLE_CLIENT_SECRET  from the Google Cloud client

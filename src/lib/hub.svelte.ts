@@ -196,6 +196,21 @@ class Hub {
     }
   }
 
+  /** Changes an item's wording, e.g. "milk" to "2 pints of milk". */
+  async rename(kind: ListKind, item: ListItem, title: string) {
+    title = title.trim();
+    if (!title || title === item.title) return;
+    const old = item.title;
+    this.lists[kind] = this.lists[kind].map((x) => (x.id === item.id ? { ...x, title } : x));
+    try {
+      await this.freshToken();
+      await this.source.rename(kind, item, title);
+    } catch (e) {
+      this.lists[kind] = this.lists[kind].map((x) => (x.id === item.id ? { ...x, title: old } : x));
+      this.fail(e);
+    }
+  }
+
   async remove(kind: ListKind, item: ListItem) {
     const before = this.lists[kind];
     this.lists[kind] = before.filter((x) => x.id !== item.id);

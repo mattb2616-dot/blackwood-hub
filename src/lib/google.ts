@@ -282,6 +282,14 @@ export class GoogleSource implements DataSource {
     });
   }
 
+  async rename(kind: ListKind, item: ListItem, title: string) {
+    const id = await this.listId(kind);
+    await this.api(`https://tasks.googleapis.com/tasks/v1/lists/${id}/tasks/${item.id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ title })
+    });
+  }
+
   async remove(kind: ListKind, item: ListItem) {
     const id = await this.listId(kind);
     await this.api(`https://tasks.googleapis.com/tasks/v1/lists/${id}/tasks/${item.id}`, { method: 'DELETE' });

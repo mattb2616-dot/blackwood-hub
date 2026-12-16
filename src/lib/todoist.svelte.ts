@@ -114,6 +114,20 @@ class Todoist {
     }
   }
 
+  /** Changes a task's wording. Only the words change: the due date and project stay as they are. */
+  async rename(t: TodoTask, content: string) {
+    content = content.trim();
+    if (!content || content === t.content) return;
+    const old = t.content;
+    this.tasks = this.tasks.map((x) => (x.id === t.id ? { ...x, content } : x));
+    try {
+      await this.api(`/tasks/${t.id}`, { method: 'POST', body: JSON.stringify({ content }) });
+    } catch (e) {
+      this.tasks = this.tasks.map((x) => (x.id === t.id ? { ...x, content: old } : x));
+      this.error = (e as Error).message;
+    }
+  }
+
   async add(content: string) {
     content = content.trim();
     if (!content) return;

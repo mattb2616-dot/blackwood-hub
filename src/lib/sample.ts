@@ -89,6 +89,12 @@ export class SampleSource implements DataSource {
     write(this.lists);
   }
 
+  async rename(kind: ListKind, item: ListItem, title: string) {
+    const found = this.lists[kind].find((x) => x.id === item.id);
+    if (found) found.title = title;
+    write(this.lists);
+  }
+
   async remove(kind: ListKind, item: ListItem) {
     this.lists[kind] = this.lists[kind].filter((x) => x.id !== item.id);
     write(this.lists);

@@ -32,5 +32,6 @@ export interface DataSource {
   list(kind: ListKind): Promise<ListItem[]>;
   add(kind: ListKind, title: string): Promise<ListItem>;
   setDone(kind: ListKind, item: ListItem, done: boolean): Promise<void>;
+  rename(kind: ListKind, item: ListItem, title: string): Promise<void>;
   remove(kind: ListKind, item: ListItem): Promise<void>;
 }

@@ -69,3 +69,31 @@ describe('auth worker', () => {
     expect(((await r.json()) as { error: string }).error).toBe('no_refresh_token');
   });
 });
+
+describe('weather', () => {
+  it('says so when there is no Met Office key', async () => {
+    const r = await post('/weather', { lat: 51.5, lon: -0.12 });
+    expect(r.status).toBe(501);
+  });
+
+  it('refuses nonsense places and other websites', async () => {
+    const withKey = { ...env, MET_OFFICE_API_KEY: 'k' };
+    const ask = (body: unknown, origin = ORIGIN) =>
+      worker.fetch(new Request('https://auth.example/weather', { method: 'POST', headers: { Origin: origin }, body: JSON.stringify(body) }), withKey);
+    expect((await ask({ lat: 'x', lon: 0 })).status).toBe(400);
+    expect((await ask({ lat: 91, lon: 0 })).status).toBe(400);
+    expect((await ask({ lat: 51.5, lon: -0.12 }, 'https://evil.example')).status).toBe(403);
+  });
+
+  it('asks the Met Office with the key and a rounded place', async () => {
+    const f = fakeGoogle({ features: [{ properties: { timeSeries: [] } }] });
+    const r = await worker.fetch(
+      new Request('https://auth.example/weather', { method: 'POST', headers: { Origin: ORIGIN }, body: JSON.stringify({ lat: 51.50123, lon: -0.12456 }) }),
+      { ...env, MET_OFFICE_API_KEY: 'k' }
+    );
+    expect(r.status).toBe(200);
+    const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toContain('latitude=51.50&longitude=-0.12');
+    expect((init.headers as Record<string, string>).apikey).toBe('k');
+  });
+});

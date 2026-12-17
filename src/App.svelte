@@ -11,6 +11,8 @@
   import Voice from './components/Voice.svelte';
   import Settings from './components/Settings.svelte';
   import MyTasks from './components/MyTasks.svelte';
+  import Weather from './components/Weather.svelte';
+  import { weather } from './lib/weather.svelte';
   import AddEvent from './components/AddEvent.svelte';
   import { todoist } from './lib/todoist.svelte';
 
@@ -27,6 +29,7 @@
 
   onMount(() => {
     hub.start();
+    weather.start();
   });
 </script>
 
@@ -44,6 +47,7 @@
 <main class:wall class:phone={!wall} style:grid-template-areas={wall ? AREAS[hub.settings.layout] : null}>
   <div style:grid-area={wall ? "head" : null} class="headwrap">
     <Clock />
+    <Weather onsetup={() => (settingsOpen = true)} />
     {#if wall}<Voice inline /><button class="gear" onclick={() => (settingsOpen = true)} aria-label="Settings">⚙</button>{/if}
   </div>
   <div style:grid-area={wall ? "today" : null}><Today /></div>
@@ -75,7 +79,7 @@
   .stack { gap: 12px; }
   main.phone .stack > :global(.tile) { flex: none; }
   main.wall .stack > :global(.tile) { min-height: 0; flex-basis: 0; }
-  .headwrap { flex-direction: row !important; align-items: center; }
+  .headwrap { flex-direction: row !important; align-items: center; gap: 8px 20px; flex-wrap: wrap; }
   .headwrap > :global(.head) { flex: 1; }
   .gear { border: 0; background: none; color: var(--soft); font-size: 26px; width: 48px; height: 48px; }
   .sample { text-align: center; color: var(--soft); font-size: 14px; margin: -96px 0 110px; }

@@ -6,6 +6,8 @@ export interface Person {
   name: string;
   colour: string;
   show: boolean;
+  /** True when this account can add events to the calendar (owner or "make changes" access). */
+  canAdd?: boolean;
 }
 
 export interface CalEvent {
@@ -24,11 +26,24 @@ export interface ListItem {
   done: boolean;
 }
 
+/** A new event typed in on the dashboard. Dates and times are local, as shown on the form. */
+export interface NewEvent {
+  title: string;
+  calendarId: string;
+  /** "2026-12-17" */
+  date: string;
+  allDay: boolean;
+  /** "09:30"; ignored for all-day events. */
+  start: string;
+  end: string;
+}
+
 /** Where the dashboard's data comes from: sample data or the family's Google account. */
 export interface DataSource {
   readonly kind: 'sample' | 'google';
   people(): Promise<Person[]>;
   events(from: Date, to: Date, people: Person[]): Promise<CalEvent[]>;
+  addEvent(e: NewEvent): Promise<CalEvent>;
   list(kind: ListKind): Promise<ListItem[]>;
   add(kind: ListKind, title: string): Promise<ListItem>;
   setDone(kind: ListKind, item: ListItem, done: boolean): Promise<void>;

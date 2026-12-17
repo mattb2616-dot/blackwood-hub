@@ -11,6 +11,7 @@
   import Voice from './components/Voice.svelte';
   import Settings from './components/Settings.svelte';
   import MyTasks from './components/MyTasks.svelte';
+  import AddEvent from './components/AddEvent.svelte';
   import { todoist } from './lib/todoist.svelte';
 
   let width = $state(window.innerWidth);
@@ -60,6 +61,7 @@
 
 {#if !wall}<Voice />{/if}
 <Settings bind:open={settingsOpen} />
+<AddEvent />
 
 <style>
   header { background: var(--acc); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: max(12px, env(safe-area-inset-top)) 16px 12px; position: sticky; top: 0; z-index: 5; }

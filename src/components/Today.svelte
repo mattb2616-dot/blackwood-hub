@@ -10,7 +10,13 @@
 
 <section class="tile">
   {#each days as d}
-    <h2>{d.label} <small>{d.list.length ? `${d.list.length} event${d.list.length > 1 ? 's' : ''}` : 'Nothing planned'}</small></h2>
+    <h2>
+      {d.label}
+      <span class="end">
+        <small>{d.list.length ? `${d.list.length} event${d.list.length > 1 ? 's' : ''}` : 'Nothing planned'}</small>
+        <button class="add" aria-label={`Add an event ${d.label.toLowerCase()}`} onclick={() => (hub.adding = d.day)}>+</button>
+      </span>
+    </h2>
     {#each d.list as e (e.id)}
       {@const p = hub.person(e.personId)}
       <div class="ev">
@@ -28,5 +34,7 @@
   i { width: 6px; height: 30px; border-radius: 3px; }
   span { font-size: 15.5px; }
   em { display: block; font-style: normal; font-size: 13px; color: var(--soft); }
+  .end { display: flex; align-items: center; gap: 8px; }
+  .add { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); font-size: 22px; line-height: 1; padding: 0; display: grid; place-items: center; flex: none; }
   h2 + h2, .ev + h2 { margin-top: 8px; }
 </style>

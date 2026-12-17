@@ -1,5 +1,5 @@
-import { localDate } from './dates';
-import type { CalEvent, DataSource, ListItem, ListKind, Person } from './types';
+import { googleEventTimes, localDate, newEventTimes } from './dates';
+import type { CalEvent, DataSource, ListItem, ListKind, NewEvent, Person } from './types';
 
 /* Minimal typing for Google Identity Services, loaded from accounts.google.com. */
 interface TokenResponse {
@@ -31,7 +31,9 @@ declare global {
 export const CLIENT_ID: string = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? '';
 /** The family's sign-in service (worker/). When set, devices stay signed in instead of needing Reconnect every hour. */
 export const AUTH_URL: string = (import.meta.env.VITE_AUTH_URL ?? '').replace(/\/$/, '');
-const SCOPES = 'https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/tasks';
+/** Calendar read access, adding events (calendar.events), and the Tasks lists. */
+const SCOPES =
+  'https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/tasks';
 const TOKEN_KEY = 'bh-google-token';
 const DEVICE_KEY = 'bh-google-key';
 const STATE_KEY = 'bh-google-state';
@@ -179,6 +181,8 @@ export function signOut() {
 }
 
 export class AuthExpired extends Error {}
+/** Google refused: the sign-in lacks a permission, or the account can't change that calendar. */
+export class NotAllowed extends Error {}
 
 /** Reads the family's Google Calendar and keeps the Shopping and Jobs lists in Google Tasks. */
 export class GoogleSource implements DataSource {
@@ -197,19 +201,23 @@ export class GoogleSource implements DataSource {
       headers: { Authorization: `Bearer ${this.token}`, 'Content-Type': 'application/json', ...init.headers }
     });
     if (res.status === 401) throw new AuthExpired('Google sign-in has expired');
+    if (res.status === 403) throw new NotAllowed(`Google returned 403`);
     if (!res.ok) throw new Error(`Google returned ${res.status}`);
     return res.status === 204 ? (undefined as T) : res.json();
   }
 
   async people(): Promise<Person[]> {
-    const r = await this.api<{ items: { id: string; summary: string; summaryOverride?: string; backgroundColor: string; selected?: boolean }[] }>(
+    const r = await this.api<{
+      items: { id: string; summary: string; summaryOverride?: string; backgroundColor: string; selected?: boolean; accessRole: string }[];
+    }>(
       'https://www.googleapis.com/calendar/v3/users/me/calendarList?minAccessRole=reader'
     );
     return r.items.map((c) => ({
       id: c.id,
       name: c.summaryOverride ?? c.summary,
       colour: c.backgroundColor,
-      show: c.selected ?? true
+      show: c.selected ?? true,
+      canAdd: c.accessRole === 'owner' || c.accessRole === 'writer'
     }));
   }
 
@@ -243,6 +251,25 @@ export class GoogleSource implements DataSource {
       })
     );
     return batches.flat();
+  }
+
+  async addEvent(e: NewEvent): Promise<CalEvent> {
+    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    let r: { id: string; summary?: string };
+    try {
+      r = await this.api(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(e.calendarId)}/events`, {
+        method: 'POST',
+        body: JSON.stringify({ summary: e.title, ...googleEventTimes(e, timeZone) })
+      });
+    } catch (err) {
+      if (err instanceof NotAllowed)
+        throw new Error(
+          'Google didn’t let the app add that event. Open Settings, Disconnect, then Connect Google again and allow calendar changes.'
+        );
+      throw err;
+    }
+    const { start, end } = newEventTimes(e);
+    return { id: `${e.calendarId}/${r.id}`, title: r.summary ?? e.title, allDay: e.allDay, start, end, personId: e.calendarId };
   }
 
   private async listId(kind: ListKind): Promise<string> {

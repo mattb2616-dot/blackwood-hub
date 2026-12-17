@@ -1,13 +1,13 @@
-import { addDays, startOfDay } from './dates';
-import type { CalEvent, DataSource, ListItem, ListKind, Person } from './types';
+import { addDays, newEventTimes, startOfDay } from './dates';
+import type { CalEvent, DataSource, ListItem, ListKind, NewEvent, Person } from './types';
 
 const KEY = 'bh-sample-lists';
 
 const PEOPLE: Person[] = [
-  { id: 'matt', name: 'Matt', colour: '#e8453c', show: true },
-  { id: 'partner', name: 'Partner', colour: '#2f6fdb', show: true },
-  { id: 'kids', name: 'Kids', colour: '#d99a00', show: true },
-  { id: 'family', name: 'Family', colour: '#2a9d6f', show: true }
+  { id: 'matt', name: 'Matt', colour: '#e8453c', show: true, canAdd: true },
+  { id: 'partner', name: 'Partner', colour: '#2f6fdb', show: true, canAdd: true },
+  { id: 'kids', name: 'Kids', colour: '#d99a00', show: true, canAdd: true },
+  { id: 'family', name: 'Family', colour: '#2a9d6f', show: true, canAdd: true }
 ];
 
 // [day offset, "HH:MM" or "all", title, person]
@@ -55,21 +55,29 @@ function write(lists: Record<ListKind, ListItem[]>) {
 export class SampleSource implements DataSource {
   readonly kind = 'sample' as const;
   private lists = read();
+  /** Events added on this screen; kept until the page reloads. */
+  private added: CalEvent[] = [];
 
   async people() {
     return structuredClone(PEOPLE);
   }
 
+  async addEvent(e: NewEvent): Promise<CalEvent> {
+    const ev = { id: crypto.randomUUID(), title: e.title, allDay: e.allDay, personId: e.calendarId, ...newEventTimes(e) };
+    this.added.push(ev);
+    return ev;
+  }
+
   async events(): Promise<CalEvent[]> {
     const today = startOfDay(new Date());
-    return EVENTS.map(([offset, time, title, personId], i) => {
+    return [...this.added, ...EVENTS.map(([offset, time, title, personId], i) => {
       const day = addDays(today, offset);
       if (time === 'all') return { id: `e${i}`, title, personId, allDay: true, start: day, end: addDays(day, 1) };
       const [h, m] = time.split(':').map(Number);
       const start = new Date(day);
       start.setHours(h, m);
       return { id: `e${i}`, title, personId, allDay: false, start, end: new Date(start.getTime() + 3_600_000) };
-    });
+    })];
   }
 
   async list(kind: ListKind) {

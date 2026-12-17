@@ -13,7 +13,7 @@ import {
   startLongSignIn
 } from './google';
 import { SampleSource } from './sample';
-import type { CalEvent, DataSource, ListItem, ListKind, Person } from './types';
+import type { CalEvent, DataSource, ListItem, ListKind, NewEvent, Person } from './types';
 
 export type Layout = 'planner' | 'kitchen' | 'calm';
 export type View = 'auto' | 'wall' | 'phone';
@@ -24,6 +24,8 @@ interface Settings {
   /** Per-person tweaks, keyed by person id (calendar id in Google mode). */
   people: Record<string, Partial<Pick<Person, 'name' | 'colour' | 'show'>>>;
   connected: boolean;
+  /** The calendar new events go into, chosen on the Add event form. */
+  addTo?: string;
 }
 
 const SETTINGS_KEY = 'bh-settings';
@@ -47,11 +49,23 @@ class Hub {
   status = $state<'idle' | 'loading' | 'error' | 'expired'>('idle');
   message = $state('');
   updated = $state<Date | null>(null);
+  /** The day the Add event form is open for, or null when it's closed. */
+  adding = $state<Date | null>(null);
   readonly canConnect = !!CLIENT_ID;
   private timer: ReturnType<typeof setInterval> | undefined;
 
   people = $derived(
     this.rawPeople.map((p) => ({ ...p, ...this.settings.people[p.id] }))
+  );
+
+  /** Calendars this account can add events to. */
+  writable = $derived(this.people.filter((p) => p.canAdd));
+
+  /** Where a new event goes: the last one picked, else Team Blackwood, else the first that allows it. */
+  defaultCalendar = $derived(
+    this.writable.find((p) => p.id === this.settings.addTo) ??
+      this.writable.find((p) => /blackwood/i.test(p.name)) ??
+      this.writable[0]
   );
 
   person = (id: string): Person =>
@@ -220,6 +234,26 @@ class Hub {
     } catch (e) {
       this.lists[kind] = before;
       this.fail(e);
+    }
+  }
+
+  /** Adds an event to a Google calendar and shows it straight away. Returns an error message, or '' when it worked. */
+  async addEvent(e: NewEvent): Promise<string> {
+    e = { ...e, title: e.title.trim() };
+    if (!e.title) return 'Give the event a name.';
+    try {
+      await this.freshToken();
+      const ev = await this.source.addEvent(e);
+      this.events = [...this.events, ev];
+      this.settings.addTo = e.calendarId;
+      this.saveSettings();
+      return '';
+    } catch (err) {
+      if (err instanceof AuthExpired) {
+        this.fail(err);
+        return 'Google sign-in has expired. Reconnect and try again.';
+      }
+      return err instanceof Error ? err.message : String(err);
     }
   }
 

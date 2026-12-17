@@ -1,4 +1,4 @@
-import type { CalEvent } from './types';
+import type { CalEvent, NewEvent } from './types';
 
 export const DAY_MS = 86_400_000;
 
@@ -40,4 +40,37 @@ export function dayLabel(day: Date, today: Date): string {
   if (diff === 0) return 'Today';
   if (diff === 1) return 'Tomorrow';
   return day.toLocaleDateString('en-GB', { weekday: 'long' });
+}
+
+/** "2026-12-17" for a local date. */
+export function ymd(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+/** Local start and end of a new event. An end at or before the start becomes one hour after it. */
+export function newEventTimes(e: NewEvent): { start: Date; end: Date } {
+  const day = localDate(e.date);
+  if (e.allDay) return { start: day, end: addDays(day, 1) };
+  const at = (hm: string) => {
+    const [h, m] = hm.split(':').map(Number);
+    const x = new Date(day);
+    x.setHours(h, m, 0, 0);
+    return x;
+  };
+  const start = at(e.start);
+  let end = at(e.end || e.start);
+  if (end.getTime() <= start.getTime()) end = new Date(start.getTime() + 3_600_000);
+  return { start, end };
+}
+
+/** The start and end parts of a Google Calendar event for a new event. */
+export function googleEventTimes(e: NewEvent, timeZone: string) {
+  const { start, end } = newEventTimes(e);
+  if (e.allDay) return { start: { date: ymd(start) }, end: { date: ymd(end) } };
+  const hm = (d: Date) => d.toTimeString().slice(0, 5);
+  return {
+    start: { dateTime: `${ymd(start)}T${hm(start)}:00`, timeZone },
+    end: { dateTime: `${ymd(end)}T${hm(end)}:00`, timeZone }
+  };
 }

@@ -6,6 +6,7 @@ import { handleAlexa } from './alexa';
  *   POST /exchange {code, redirect_uri}  ->  {access_token, expires_in, key}   after a Google sign-in on a device
  *   POST /refresh  {key}   ->  {access_token, expires_in}        whenever the hour-long token runs out
  *   POST /alexa                                                  the private Alexa skill (see alexa.ts)
+ *   POST /weather  {lat, lon}  ->  the Met Office DataHub daily forecast (site-specific), using MET_OFFICE_API_KEY
  * "key" is the device's Google refresh token, locked with ENC_KEY. Nothing is stored here.
  * To cut every device off, remove Blackwood Hub at myaccount.google.com/permissions.
  */
@@ -16,6 +17,32 @@ export interface Env {
   ENC_KEY: string;
   ALLOWED_ORIGINS: string;
   ALEXA_SKILL_ID?: string;
+  /** Optional. From datahub.metoffice.gov.uk (Site Specific forecast, free plan). Without it /weather answers 501. */
+  MET_OFFICE_API_KEY?: string;
+}
+
+const MET_OFFICE = 'https://data.hub.api.metoffice.gov.uk/sitespecific/v0/point/daily';
+
+/**
+ * The free Met Office plan allows 360 calls a day, so answers are cached for 30 minutes per spot.
+ * Places are rounded to about 1 km, which also keeps the exact address out of the request.
+ */
+async function metOffice(env: Env, lat: number, lon: number): Promise<{ status: number; body: unknown }> {
+  const q = new URLSearchParams({
+    latitude: lat.toFixed(2),
+    longitude: lon.toFixed(2),
+    excludeParameterMetadata: 'true',
+    includeLocationName: 'true'
+  });
+  const url = `${MET_OFFICE}?${q}`;
+  const cache = (globalThis as unknown as { caches?: { default: Cache } }).caches?.default;
+  const hit = await cache?.match(url);
+  if (hit) return { status: 200, body: await hit.json() };
+  const res = await fetch(url, { headers: { apikey: env.MET_OFFICE_API_KEY!, Accept: 'application/json' } });
+  if (!res.ok) return { status: 502, body: { error: `met_office_${res.status}` } };
+  const body = await res.json();
+  await cache?.put(url, new Response(JSON.stringify(body), { headers: { 'Cache-Control': 'max-age=1800' } }));
+  return { status: 200, body };
 }
 
 interface GoogleToken {
@@ -69,12 +96,23 @@ export default {
     if (req.method === 'OPTIONS') return reply(null, 204, origin);
     if (req.method !== 'POST') return reply({ error: 'method_not_allowed' }, 405, origin);
 
-    let input: { code?: string; key?: string; redirect_uri?: string };
+    let input: { code?: string; key?: string; redirect_uri?: string; lat?: unknown; lon?: unknown };
     try {
       input = await req.json();
     } catch {
       return reply({ error: 'bad_request' }, 400, origin);
     }
+
+    if (path === '/weather') {
+      const { lat, lon } = input;
+      if (typeof lat !== 'number' || typeof lon !== 'number' || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+        return reply({ error: 'bad_request' }, 400, origin);
+      }
+      if (!env.MET_OFFICE_API_KEY) return reply({ error: 'no_met_office_key' }, 501, origin);
+      const w = await metOffice(env, lat, lon);
+      return reply(w.body, w.status, origin);
+    }
+
     const key = await importKey(env.ENC_KEY);
 
     if (path === '/exchange' && typeof input.code === 'string') {

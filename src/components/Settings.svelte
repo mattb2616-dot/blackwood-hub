@@ -3,6 +3,8 @@
   import { LIST_NAMES, preloadGoogle } from '../lib/google';
   import { photos, MAX_PHOTOS } from '../lib/photos.svelte';
   import { todoist, DEFAULT_FILTER } from '../lib/todoist.svelte';
+  import { weather } from '../lib/weather.svelte';
+  let postcode = $state(weather.place?.postcode ?? '');
   let tdToken = $state(todoist.saved?.token ?? '');
   let tdFilter = $state(todoist.saved?.filter ?? DEFAULT_FILTER);
   let { open = $bindable(false) }: { open: boolean } = $props();
@@ -60,6 +62,19 @@
     {#if todoist.on}<button class="rbtn" onclick={() => { tdToken = ''; todoist.save('', ''); }}>Turn off</button>{/if}
   </div>
   {#if todoist.error}<p class="note" role="status">{todoist.error}</p>{/if}
+
+  <h4>Weather</h4>
+  <p>
+    {#if weather.place}Forecast for {weather.place.name} ({weather.place.postcode}){weather.forecast ? `, from the ${weather.forecast.source}` : ''}.
+    {:else}Type your postcode (or just the first half) to show today’s and tomorrow’s forecast.{/if}
+    Saved on this device.
+  </p>
+  <label class="field">Postcode <input type="text" bind:value={postcode} autocomplete="postal-code" placeholder="e.g. SW1A 1AA" /></label>
+  <div class="row">
+    <button class="rbtn on" disabled={weather.busy} onclick={() => weather.setPostcode(postcode)}>{weather.place ? 'Update' : 'Show weather'}</button>
+    {#if weather.place}<button class="rbtn" onclick={() => { postcode = ''; weather.setPostcode(''); }}>Turn off</button>{/if}
+  </div>
+  {#if weather.error}<p class="note" role="status">{weather.error}</p>{/if}
 
   <h4>Screen</h4>
   <div class="row">{#each views as [v, label]}<button class="rbtn" class:on={hub.settings.view === v} onclick={() => { hub.settings.view = v; hub.saveSettings(); }}>{label}</button>{/each}</div>

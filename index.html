@@ -12,6 +12,22 @@
   </head>
   <body>
     <div id="app"></div>
+    <script>
+      // Plain old JavaScript, so it runs even where the app can't: say what went wrong instead of staying blank.
+      (function () {
+        var problem = ''; // The last error: the first one is expected, from the normal version of the app.
+        window.addEventListener('error', function (e) { if (e.message) problem = e.message; });
+        window.addEventListener('unhandledrejection', function (e) { problem = String(e.reason); });
+        setTimeout(function () {
+          var app = document.getElementById('app');
+          if (app.children.length) return;
+          var p = document.createElement('p');
+          p.style.cssText = 'padding:24px;font:18px/1.5 sans-serif;word-wrap:break-word';
+          p.textContent = "Blackwood Hub couldn't start in this browser. " + (problem || 'No error was reported.') + ' Browser: ' + navigator.userAgent;
+          app.appendChild(p);
+        }, 20000);
+      })();
+    </script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

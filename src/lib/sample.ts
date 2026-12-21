@@ -1,3 +1,4 @@
+import { randomId } from './id';
 import { addDays, newEventTimes, startOfDay } from './dates';
 import type { CalEvent, DataSource, ListItem, ListKind, NewEvent, Person } from './types';
 
@@ -63,7 +64,7 @@ export class SampleSource implements DataSource {
   }
 
   async addEvent(e: NewEvent): Promise<CalEvent> {
-    const ev = { id: crypto.randomUUID(), title: e.title, allDay: e.allDay, personId: e.calendarId, ...newEventTimes(e) };
+    const ev = { id: randomId(), title: e.title, allDay: e.allDay, personId: e.calendarId, ...newEventTimes(e) };
     this.added.push(ev);
     return ev;
   }
@@ -85,7 +86,7 @@ export class SampleSource implements DataSource {
   }
 
   async add(kind: ListKind, title: string) {
-    const item = { id: crypto.randomUUID(), title, done: false };
+    const item = { id: randomId(), title, done: false };
     this.lists[kind].unshift(item);
     write(this.lists);
     return item;

@@ -6,7 +6,8 @@ import App from './App.svelte';
 // Pick up new versions without the family having to close the app: check for an update
 // whenever the app comes back on screen and every hour (for the wall screen), and reload
 // as soon as a new version has been downloaded.
-registerSW({
+// Old browsers (the fridge) skip this and always load the app from the web.
+if (!import.meta.env.LEGACY) registerSW({
   immediate: true,
   onRegisteredSW(_url, reg) {
     if (!reg) return;

@@ -95,5 +95,15 @@ describe('weather', () => {
     const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toContain('latitude=51.50&longitude=-0.12');
     expect((init.headers as Record<string, string>).apikey).toBe('k');
+    expect(url).toContain('/point/daily?');
+  });
+
+  it('asks for the hourly forecast when told to', async () => {
+    const f = fakeGoogle({ features: [{ properties: { timeSeries: [] } }] });
+    await worker.fetch(
+      new Request('https://auth.example/weather', { method: 'POST', headers: { Origin: ORIGIN }, body: JSON.stringify({ lat: 51.5, lon: -0.12, hourly: true }) }),
+      { ...env, MET_OFFICE_API_KEY: 'k' }
+    );
+    expect((f.mock.calls[0] as unknown as [string])[0]).toContain('/point/hourly?');
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fromMetOffice, fromOpenMeteo, tidyPostcode } from './weather.svelte';
+import { fromMetOffice, fromOpenMeteo, hoursFromMetOffice, hoursFromOpenMeteo, nextHours, tidyPostcode } from './weather.svelte';
 
 describe('fromMetOffice', () => {
   const json = {
@@ -57,6 +57,46 @@ describe('fromOpenMeteo', () => {
     );
     expect(days[0]).toEqual({ date: '2026-12-17', text: 'Light rain', icon: '🌧️', high: 7, low: 2, rain: 80, wind: 20 });
     expect(days[1].text).toBe('Overcast');
+  });
+});
+
+describe('hourly forecast', () => {
+  it('reads the Met Office hours, skipping any without a temperature', () => {
+    const json = {
+      features: [
+        {
+          properties: {
+            timeSeries: [
+              { time: '2026-12-17T15:00Z', significantWeatherCode: 12, screenTemperature: 8.6, probOfPrecipitation: 60 },
+              { time: '2026-12-17T16:00Z', significantWeatherCode: 0 }
+            ]
+          }
+        }
+      ]
+    };
+    expect(hoursFromMetOffice(json)).toEqual([{ at: Date.UTC(2026, 11, 17, 15), text: 'Light rain', icon: '🌧️', temp: 9, rain: 60 }]);
+    expect(hoursFromMetOffice({})).toEqual([]);
+  });
+
+  it('reads the Open-Meteo hours, with a moon at night and no made-up rain chance', () => {
+    const hours = hoursFromOpenMeteo({
+      hourly: {
+        time: ['2026-12-17T15:00', '2026-12-17T22:00'],
+        temperature_2m: [7.4, 1.2],
+        weather_code: [0, 0],
+        precipitation_probability: [5, null],
+        is_day: [1, 0]
+      }
+    });
+    expect(hours).toEqual([
+      { at: Date.UTC(2026, 11, 17, 15), text: 'Sunny', icon: '☀️', temp: 7, rain: 5 },
+      { at: Date.UTC(2026, 11, 17, 22), text: 'Clear', icon: '🌙', temp: 1, rain: undefined }
+    ]);
+  });
+
+  it('picks this hour and the next six, past midnight too', () => {
+    const hours = Array.from({ length: 48 }, (_, i) => ({ at: Date.UTC(2026, 11, 17, i), text: '', icon: '', temp: i }));
+    expect(nextHours(hours, new Date('2026-12-17T21:45:00Z')).map((h) => h.temp)).toEqual([21, 22, 23, 24, 25, 26, 27]);
   });
 });
 

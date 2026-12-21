@@ -1,8 +1,8 @@
 /*
- * Today's and tomorrow's weather, for a postcode set in Settings (kept on this device).
+ * The weather for the next few hours and for tomorrow, for a postcode set in Settings (kept on this device).
  *
  * Source, in order:
- *   1. The Met Office's own forecast (Met Office DataHub, site-specific daily), through the sign-in service
+ *   1. The Met Office's own forecast (Met Office DataHub, site-specific daily and hourly), through the sign-in service
  *      in worker/, which holds the Met Office API key. Used when that service has a key.
  *   2. Open-Meteo's copy of the Met Office model (UKMO). Needs no key, so the tile works before (1) is set up.
  * Postcodes become a place via postcodes.io (free, no key).
@@ -34,9 +34,22 @@ export interface DayForecast {
   wind: number;
 }
 
+export interface HourForecast {
+  /** Start of the hour, in ms since 1970. */
+  at: number;
+  text: string;
+  icon: string;
+  /** °C, rounded. */
+  temp: number;
+  /** Chance of rain or snow, %. Missing when the source doesn't give one. */
+  rain?: number;
+}
+
 export interface Forecast {
   source: 'Met Office' | 'Met Office model via Open-Meteo';
   days: DayForecast[];
+  /** Empty if only the daily forecast could be fetched. */
+  hours: HourForecast[];
 }
 
 /* Met Office "significant weather" codes. Odd/even pairs are night/day versions of the same thing. */
@@ -75,9 +88,9 @@ const MET: Record<number, [string, string]> = {
 };
 
 /* WMO codes, as Open-Meteo gives them. */
-function wmo(code: number): [string, string] {
-  if (code === 0) return ['Sunny', '☀️'];
-  if (code <= 2) return ['Partly cloudy', '⛅'];
+function wmo(code: number, night = false): [string, string] {
+  if (code === 0) return night ? ['Clear', '🌙'] : ['Sunny', '☀️'];
+  if (code <= 2) return ['Partly cloudy', night ? '☁️' : '⛅'];
   if (code === 3) return ['Overcast', '☁️'];
   if (code <= 48) return ['Fog', '🌫️'];
   if (code <= 55) return ['Drizzle', '🌧️'];
@@ -154,6 +167,48 @@ export function fromOpenMeteo(json: unknown, from: string): DayForecast[] {
     .filter((x) => x.date >= from);
 }
 
+interface MetHour {
+  time?: string;
+  significantWeatherCode?: number;
+  screenTemperature?: number;
+  probOfPrecipitation?: number;
+}
+
+const percent = (v: number | undefined) => (v === undefined ? undefined : Math.round(v));
+
+/** Reads a Met Office DataHub "hourly" answer. Its times are UTC, like "2026-12-17T15:00Z". */
+export function hoursFromMetOffice(json: unknown): HourForecast[] {
+  const series = (json as { features?: { properties?: { timeSeries?: MetHour[] } }[] })?.features?.[0]?.properties?.timeSeries ?? [];
+  return series.flatMap((h) => {
+    const at = Date.parse(h.time ?? '');
+    const temp = n(h.screenTemperature);
+    if (Number.isNaN(at) || temp === undefined) return [];
+    const [text, icon] = MET[n(h.significantWeatherCode) ?? 7] ?? ['Mixed', '🌥️'];
+    return [{ at, text, icon, temp: Math.round(temp), rain: percent(n(h.probOfPrecipitation)) }];
+  });
+}
+
+/** Reads an Open-Meteo "hourly" answer, asked for in GMT, so its times look like "2026-12-17T15:00". */
+export function hoursFromOpenMeteo(json: unknown): HourForecast[] {
+  const h = (json as { hourly?: Record<string, unknown[]> })?.hourly;
+  const get = (k: string, i: number) => n(h?.[k]?.[i]);
+  return ((h?.time ?? []) as string[]).flatMap((time, i) => {
+    const at = Date.parse(`${time}Z`);
+    const temp = get('temperature_2m', i);
+    if (Number.isNaN(at) || temp === undefined) return [];
+    const [text, icon] = wmo(get('weather_code', i) ?? 3, get('is_day', i) === 0);
+    return [{ at, text, icon, temp: Math.round(temp), rain: percent(get('precipitation_probability', i)) }];
+  });
+}
+
+const HOUR_MS = 60 * 60_000;
+
+/** The hour we're in and the `ahead` hours after it. */
+export function nextHours(hours: HourForecast[], now: Date, ahead = 6): HourForecast[] {
+  const start = Math.floor(now.getTime() / HOUR_MS) * HOUR_MS;
+  return hours.filter((h) => h.at >= start && h.at <= start + ahead * HOUR_MS);
+}
+
 /** Tidies a UK postcode or outward code ("sw1a1aa" -> "SW1A 1AA", "sw1a" -> "SW1A"). */
 export function tidyPostcode(raw: string): string {
   const s = raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -172,34 +227,48 @@ async function findPlace(raw: string): Promise<Place> {
   return { postcode, name: district ?? postcode, lat: r.latitude, lon: r.longitude };
 }
 
-async function metOffice(p: Place, from: string): Promise<DayForecast[] | null> {
+/** Asks the sign-in service for the Met Office's own forecast. Null when it can't give one. */
+async function metOffice<T>(p: Place, hourly: boolean, read: (json: unknown) => T[]): Promise<T[] | null> {
   if (!AUTH_URL) return null;
   try {
     const res = await fetch(`${AUTH_URL}/weather`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ lat: p.lat, lon: p.lon })
+      body: JSON.stringify({ lat: p.lat, lon: p.lon, hourly })
     });
     if (!res.ok) return null; // e.g. no Met Office key on the service yet
-    const days = fromMetOffice(await res.json(), from);
-    return days.length ? days : null;
+    const items = read(await res.json());
+    return items.length ? items : null;
   } catch {
     return null;
   }
 }
 
-async function openMeteo(p: Place, from: string): Promise<DayForecast[]> {
-  const q = new URLSearchParams({
-    latitude: p.lat.toFixed(2),
-    longitude: p.lon.toFixed(2),
-    daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max',
-    timezone: 'Europe/London',
-    forecast_days: '3',
-    models: 'ukmo_seamless'
-  });
+async function openMeteo(p: Place, params: Record<string, string>): Promise<unknown> {
+  const q = new URLSearchParams({ latitude: p.lat.toFixed(2), longitude: p.lon.toFixed(2), models: 'ukmo_seamless', ...params });
   const res = await fetch(`https://api.open-meteo.com/v1/forecast?${q}`);
   if (!res.ok) throw new Error(`Weather service returned ${res.status}`);
-  return fromOpenMeteo(await res.json(), from);
+  return res.json();
+}
+
+async function openMeteoDays(p: Place, from: string): Promise<DayForecast[]> {
+  const json = await openMeteo(p, {
+    daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max',
+    timezone: 'Europe/London',
+    forecast_days: '3'
+  });
+  return fromOpenMeteo(json, from);
+}
+
+/** Hours are an extra: if they can't be fetched, the daily forecast still shows. */
+async function openMeteoHours(p: Place): Promise<HourForecast[]> {
+  try {
+    return hoursFromOpenMeteo(
+      await openMeteo(p, { hourly: 'temperature_2m,weather_code,precipitation_probability,is_day', timezone: 'GMT', forecast_days: '2' })
+    );
+  } catch {
+    return [];
+  }
 }
 
 function load(): Place | null {
@@ -228,9 +297,17 @@ class Weather {
     if (!p) return;
     const from = ymd(new Date());
     try {
-      const met = await metOffice(p, from);
-      const days = met ?? (await openMeteo(p, from));
-      this.forecast = { source: met ? 'Met Office' : 'Met Office model via Open-Meteo', days: days.slice(0, 2) };
+      const [met, metHours] = await Promise.all([
+        metOffice(p, false, (json) => fromMetOffice(json, from)),
+        metOffice(p, true, hoursFromMetOffice)
+      ]);
+      const [days, hours] = await Promise.all([met ?? openMeteoDays(p, from), metHours ?? openMeteoHours(p)]);
+      this.forecast = {
+        source: met ? 'Met Office' : 'Met Office model via Open-Meteo',
+        days: days.slice(0, 2),
+        // A failed hourly fetch keeps the hours we already had.
+        hours: hours.length ? hours : (this.forecast?.hours ?? [])
+      };
       this.error = '';
     } catch (e) {
       // Keep the last forecast on screen; it's better than nothing.
@@ -251,6 +328,7 @@ class Weather {
     this.busy = true;
     try {
       this.place = await findPlace(raw);
+      this.forecast = null; // the old one was for somewhere else
       localStorage.setItem(KEY, JSON.stringify(this.place));
       this.start();
     } catch (e) {

@@ -1,6 +1,8 @@
 import { defineConfig } from 'vitest/config';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { VitePWA } from 'vite-plugin-pwa';
+import legacy from '@vitejs/plugin-legacy';
+import { legacyStyles } from './legacy-css';
 
 // BASE_PATH lets the app live under a sub-path, e.g. /blackwood-hub/ on GitHub Pages.
 const base = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.BASE_PATH ?? '/';
@@ -9,6 +11,9 @@ export default defineConfig({
   base,
   plugins: [
     svelte(),
+    // A second copy of the app for old browsers (Samsung Family Hub fridges). Phones still load the normal one.
+    legacy({ targets: ['chrome >= 56'], modernPolyfills: false }),
+    legacyStyles(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
@@ -30,7 +35,9 @@ export default defineConfig({
       workbox: {
         // Never cache Google API calls: the app shows its own "last updated" state instead.
         navigateFallback: 'index.html',
-        runtimeCaching: []
+        runtimeCaching: [],
+        // Phones never use the old-browser files, so don't download them.
+        globIgnores: ['**/*legacy*']
       }
     })
   ],

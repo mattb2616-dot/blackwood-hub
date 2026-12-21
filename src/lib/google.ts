@@ -1,3 +1,4 @@
+import { randomId } from './id';
 import { googleEventTimes, localDate, newEventTimes } from './dates';
 import type { CalEvent, DataSource, ListItem, ListKind, NewEvent, Person } from './types';
 
@@ -116,7 +117,7 @@ function backHere(): string {
 
 /** Sends this page to Google's sign-in; Google sends it back here with a code. */
 export function startLongSignIn() {
-  const state = crypto.randomUUID();
+  const state = randomId();
   localStorage.setItem(STATE_KEY, state);
   const q = new URLSearchParams({
     client_id: CLIENT_ID,

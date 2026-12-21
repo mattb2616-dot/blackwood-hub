@@ -1,6 +1,6 @@
 # Weather
 
-The top bar shows today's and tomorrow's forecast: an icon, the high and low, the chance of rain and the strongest wind.
+The top bar shows this hour and the next six (icon, temperature and chance of rain), then tomorrow as a whole: an icon, the high and low, the chance of rain and the strongest wind. If the hourly forecast can't be fetched, today shows as a whole too.
 
 ## Turn it on
 
@@ -8,7 +8,7 @@ On each device: **Settings > Weather**, type your postcode (or just the first ha
 
 ## Where the forecast comes from
 
-1. **The Met Office's own forecast** (Met Office DataHub, "Site Specific" daily forecast). Used once the sign-in service has a Met Office API key (below). The key stays in the service, never in the app.
+1. **The Met Office's own forecast** (Met Office DataHub, "Site Specific" daily and hourly forecasts). Used once the sign-in service has a Met Office API key (below). The key stays in the service, never in the app.
 2. **Until then:** the Met Office's weather model (UKMO) via Open-Meteo, which needs no key. Same model, but without the Met Office's own finishing touches for each spot.
 
 Settings > Weather says which one a device is using.

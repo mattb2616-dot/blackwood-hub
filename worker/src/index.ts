@@ -6,7 +6,7 @@ import { handleAlexa } from './alexa';
  *   POST /exchange {code, redirect_uri}  ->  {access_token, expires_in, key}   after a Google sign-in on a device
  *   POST /refresh  {key}   ->  {access_token, expires_in}        whenever the hour-long token runs out
  *   POST /alexa                                                  the private Alexa skill (see alexa.ts)
- *   POST /weather  {lat, lon}  ->  the Met Office DataHub daily forecast (site-specific), using MET_OFFICE_API_KEY
+ *   POST /weather  {lat, lon, hourly?}  ->  the Met Office DataHub daily or hourly forecast (site-specific), using MET_OFFICE_API_KEY
  * "key" is the device's Google refresh token, locked with ENC_KEY. Nothing is stored here.
  * To cut every device off, remove Blackwood Hub at myaccount.google.com/permissions.
  */
@@ -21,20 +21,20 @@ export interface Env {
   MET_OFFICE_API_KEY?: string;
 }
 
-const MET_OFFICE = 'https://data.hub.api.metoffice.gov.uk/sitespecific/v0/point/daily';
+const MET_OFFICE = 'https://data.hub.api.metoffice.gov.uk/sitespecific/v0/point';
 
 /**
- * The free Met Office plan allows 360 calls a day, so answers are cached for 30 minutes per spot.
+ * The free Met Office plan allows 360 calls a day, so answers are cached for 30 minutes per spot and kind.
  * Places are rounded to about 1 km, which also keeps the exact address out of the request.
  */
-async function metOffice(env: Env, lat: number, lon: number): Promise<{ status: number; body: unknown }> {
+async function metOffice(env: Env, lat: number, lon: number, hourly: boolean): Promise<{ status: number; body: unknown }> {
   const q = new URLSearchParams({
     latitude: lat.toFixed(2),
     longitude: lon.toFixed(2),
     excludeParameterMetadata: 'true',
     includeLocationName: 'true'
   });
-  const url = `${MET_OFFICE}?${q}`;
+  const url = `${MET_OFFICE}/${hourly ? 'hourly' : 'daily'}?${q}`;
   const cache = (globalThis as unknown as { caches?: { default: Cache } }).caches?.default;
   const hit = await cache?.match(url);
   if (hit) return { status: 200, body: await hit.json() };
@@ -96,7 +96,7 @@ export default {
     if (req.method === 'OPTIONS') return reply(null, 204, origin);
     if (req.method !== 'POST') return reply({ error: 'method_not_allowed' }, 405, origin);
 
-    let input: { code?: string; key?: string; redirect_uri?: string; lat?: unknown; lon?: unknown };
+    let input: { code?: string; key?: string; redirect_uri?: string; lat?: unknown; lon?: unknown; hourly?: unknown };
     try {
       input = await req.json();
     } catch {
@@ -109,7 +109,7 @@ export default {
         return reply({ error: 'bad_request' }, 400, origin);
       }
       if (!env.MET_OFFICE_API_KEY) return reply({ error: 'no_met_office_key' }, 501, origin);
-      const w = await metOffice(env, lat, lon);
+      const w = await metOffice(env, lat, lon, input.hourly === true);
       return reply(w.body, w.status, origin);
     }
 

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Blackwood Hub fridge test</title>
+    <style>
+      body { margin: 0; padding: 24px; font: 20px/1.5 sans-serif; background: #ffffff; color: #15171c; }
+      a { display: inline-block; margin: 8px 0 16px; padding: 14px 22px; border-radius: 12px; background: #ff5a3c; color: #ffffff; font-weight: bold; text-decoration: none; }
+      p { word-wrap: break-word; }
+    </style>
+  </head>
+  <body>
+    <h1>Fridge test page</h1>
+    <p>If you can read this, the fridge can open pages from this site.</p>
+    <a id="open" href="./">Open the app fresh</a>
+    <div id="out"><p>JavaScript isn't running in this browser.</p></div>
+    <script>
+      // Plain old JavaScript, so it runs in very old browsers. Everything stays on this page: nothing is sent anywhere.
+      (function () {
+        var out = document.getElementById('out');
+        out.innerHTML = '';
+        function line(name, value) {
+          var p = document.createElement('p');
+          p.appendChild(document.createTextNode(name + ': ' + value));
+          out.appendChild(p);
+          return p.firstChild;
+        }
+        // A new address each time, so the browser can't show an old saved copy.
+        document.getElementById('open').href = './?fresh=' + new Date().getTime();
+        line('Browser', navigator.userAgent);
+        line('Screen', window.innerWidth + ' x ' + window.innerHeight);
+        var storage = 'works';
+        try { localStorage.setItem('bh-test', '1'); localStorage.removeItem('bh-test'); } catch (e) { storage = 'blocked (' + e.message + ')'; }
+        line('Saving settings', storage);
+        // The app can't run without this (added in Chrome 49), and it can't be filled in for older browsers.
+        line('New enough to run the app', typeof Proxy === 'function' ? 'yes' : 'NO');
+        line('Modules', 'noModule' in document.createElement('script') ? 'yes' : 'no');
+        function check(name, url, good) {
+          var t = line(name, 'checking...');
+          var x = new XMLHttpRequest();
+          function done(v) { t.nodeValue = name + ': ' + v; }
+          x.open('GET', url);
+          x.timeout = 15000;
+          x.onload = function () { done(x.status === 200 ? good(x.responseText) : 'error ' + x.status); };
+          x.onerror = function () { done('could not connect'); };
+          x.ontimeout = function () { done('no answer after 15 seconds'); };
+          x.send();
+        }
+        check('Saved copy of the app', './', function (s) { return s.indexOf('vite-legacy-entry') > 0 ? 'new version' : 'OLD version'; });
+        check('Google fonts', 'https://fonts.googleapis.com/css2?family=Figtree&display=swap', function () { return 'works'; });
+      })();
+    </script>
+  </body>
+</html>

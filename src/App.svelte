@@ -22,6 +22,9 @@
   let settingsOpen = $state(false);
   const wall = $derived(hub.settings.view === 'wall' || (hub.settings.view === 'auto' && width >= 1100 && width > height));
 
+  // One column. My tasks goes below Shopping here, so that it doesn't push Shopping down; elsewhere it sits under To-dos.
+  const narrow = $derived(!wall && width < 600);
+
   const AREAS: Record<string, string> = {
     planner: '"head head head head" "today week week shop" "today week week jobs" "heat music photo jobs"',
     kitchen: '"head head head head" "today shop jobs photo" "today shop jobs photo" "heat music week week"',
@@ -52,8 +55,9 @@
     {#if wall}<Voice inline /><button class="gear" onclick={() => (settingsOpen = true)} aria-label="Settings">⚙</button>{/if}
   </div>
   <div style:grid-area={wall ? "today" : null}><Today /></div>
+  <div style:grid-area={wall ? "jobs" : null} class="stack half"><List kind="jobs" />{#if todoist.on && !narrow}<MyTasks />{/if}</div>
   <div style:grid-area={wall ? "shop" : null} class="half"><List kind="shop" /></div>
-  <div style:grid-area={wall ? "jobs" : null} class="stack half"><List kind="jobs" />{#if todoist.on}<MyTasks />{/if}</div>
+  {#if todoist.on && narrow}<div><MyTasks /></div>{/if}
   <div style:grid-area={wall ? "week" : null} class="stack"><Week />{#if hub.runs.length}<Runs />{/if}</div>
   <div style:grid-area={wall ? "heat" : null}><Heating /></div>
   <div style:grid-area={wall ? "music" : null}><Music /></div>
@@ -76,7 +80,7 @@
   main > div { display: flex; flex-direction: column; min-height: 0; }
   main > div > :global(.tile) { flex: 1; }
   main.phone { grid-template-columns: minmax(0, 1fr); max-width: 560px; margin: 0 auto; padding: 14px 14px 110px; }
-  /* Tall screens wider than a phone, such as the fridge: fill the width, with Shopping and To-dos side by side. */
+  /* Tall screens wider than a phone, such as the fridge: fill the width, with To-dos (left) and Shopping side by side. */
   @media (min-width: 600px) {
     main.phone { max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     main.phone > div { grid-column: 1 / -1; }

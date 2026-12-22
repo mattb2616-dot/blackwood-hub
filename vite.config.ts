@@ -35,10 +35,12 @@ export default defineConfig({
       workbox: {
         // Never cache Google API calls: the app shows its own "last updated" state instead.
         navigateFallback: 'index.html',
+        // The games are pages of their own, not part of the app.
+        navigateFallbackDenylist: [/\/games\//],
         runtimeCaching: [],
         importScripts: ['reminders-sw.js'],
         // Phones never use the old-browser files, so don't download them.
-        globIgnores: ['**/*legacy*', 'fridge.html']
+        globIgnores: ['**/*legacy*', 'fridge.html', 'games/**']
       }
     })
   ],

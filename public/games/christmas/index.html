@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>Christmas adding and letters</title>
+<meta name="claude:search" content="A Christmas learning game for children of about five, with two activities. In one, the child taps decorations to count two small groups and picks the total. In the other, they trace lowercase letters with a finger, UK school style. Each success hangs a decoration on a tree. Snowy evening scene with a reindeer, spoken prompts, and a cartoon Santa who says well done. First sums, letter formation, handwriting practice.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Mountains+of+Christmas:wght@700&display=swap">
+<style>
+/* Runs in browsers back to Chrome 49 (smart fridges): no CSS grid, flex gap, min(), clamp() or container units without an older line first. */
+:root{color-scheme:light;--ink:#12304a;--red:#c8202f;--snow:#f6fbfd;--ice:#d8ebf2}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#14496f;color:var(--ink);font:700 18px/1.3 Andika,"Comic Sans MS",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button,.back{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus{outline:0}button:focus-visible{outline:4px solid #ffb3a7;outline-offset:3px;border-radius:16px}
+#sky{position:fixed;top:0;left:0;width:100%;height:100%}
+#app{position:relative;height:100%;display:flex;flex-direction:column}
+#scene{position:relative;flex:43 1 0px}
+#pic{position:absolute;top:0;left:0;width:100%;height:100%;display:block;overflow:visible}
+#deer{cursor:pointer}
+#board{position:relative;flex:57 1 0px}
+#board>section{position:absolute;top:8px;bottom:16px;left:16px;right:16px;max-width:640px;margin:0 auto}
+.top{position:absolute;z-index:3;top:12px;width:48px;height:48px;border-radius:50%;background:var(--snow);box-shadow:0 3px 0 #0b314e}
+.top svg{display:block;margin:10px;width:28px;height:28px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#home{left:12px}#sound{right:12px}
+#sound[aria-pressed=false] .on{display:none}#sound[aria-pressed=true] .off{display:none}
+h1,h2{font:700 40px/1.05 "Mountains of Christmas",Andika,cursive;font-size:clamp(36px,9vmin,54px);color:var(--red);margin:0 0 10px;text-align:center}
+#start,#end{display:flex;flex-direction:column;align-items:center;justify-content:center}
+p{margin:0;text-align:center;font-weight:400}
+.lv{display:flex;flex-wrap:wrap;width:100%;max-width:488px;justify-content:center;margin-top:8px}
+.big{width:calc(50% - 14px);margin:7px;background:var(--red);color:#fff;border-radius:22px;padding:12px 10px;font-size:22px;box-shadow:0 6px 0 #861320;text-align:center}
+.big:active,.n:active{transform:translateY(4px);box-shadow:none}
+.big svg{display:block;width:100%;height:30px;margin-bottom:4px}
+#l10{background:#12705a;box-shadow:0 6px 0 #0a4738}
+#labc{width:calc(100% - 14px);background:#1b5f8c;box-shadow:0 6px 0 #0e3c5b}
+#labc span{display:block;font-size:30px;line-height:1.1;letter-spacing:.3em;margin-right:-.3em}
+#novoice{font-size:15px;margin-top:10px}
+.back{margin-top:14px;text-decoration:underline;font-size:17px;padding:8px}
+#play,#write{display:flex;flex-direction:column}
+.sum{flex:1 1 0px;display:flex;align-items:stretch}
+.g{flex:1 1 0px;background:var(--ice);border-radius:24px;display:flex;flex-direction:column;padding:6px;text-align:center}
+.plus{width:40px;align-self:center;text-align:center;font-size:46px;line-height:1;color:var(--red)}
+.box{flex:1 1 0px;display:flex;overflow:hidden}
+.in{margin:auto;display:flex;flex-wrap:wrap;justify-content:center}
+.it{position:relative;padding:3px}
+.it svg{width:100%;height:100%;display:block;transition:transform .2s}
+.it b{position:absolute;right:0;bottom:0;border-radius:99px;background:var(--ink);color:#fff;text-align:center;transform:scale(0);transition:transform .15s}
+.it.on b{transform:none}.it.on svg{transform:scale(1.06) rotate(-8deg)}
+.num{font-size:36px;font-size:clamp(28px,6vh,44px);line-height:1.1}
+#ask{font-size:20px;min-height:1.3em;margin:8px 0}
+.ans{display:flex;justify-content:center;padding-bottom:6px}
+.n{flex:1;max-width:150px;margin:0 7px;height:11vh;min-height:58px;max-height:92px;border-radius:22px;background:var(--red);color:#fff;font-size:44px;font-size:clamp(36px,7vh,54px);line-height:1;box-shadow:0 6px 0 #861320}
+.n.no{opacity:.25;box-shadow:none}.n.yes{background:#12705a;box-shadow:0 6px 0 #0a4738}
+.ready .n:not(.no){animation:nudge 1.2s 2}
+@keyframes nudge{50%{transform:scale(1.05)}}
+#grid{display:flex;flex-wrap:wrap;align-content:flex-start;height:100%;max-height:480px;margin:0 -4px}
+#grid button{width:calc(16.66% - 8px);height:calc(20% - 8px);margin:4px;background:var(--ice);border-radius:14px;font-size:30px;font-size:clamp(24px,5vh,38px);line-height:1}
+#grid button.done{background:#ffe7ad}
+.padw{flex:1 1 0px;position:relative;margin-bottom:10px}
+#pad{position:absolute;top:0;left:0;width:100%;height:100%;background:var(--ice);border-radius:24px;touch-action:none;cursor:pointer;display:block}
+#pad path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tools{display:flex;justify-content:center;padding-bottom:6px}
+.tools button{flex:1;max-width:170px;min-height:48px;margin:0 5px;background:#1b5f8c;color:#fff;border-radius:16px;font-size:17px;box-shadow:0 4px 0 #0e3c5b}
+.wr #scene{flex-grow:27}.wr #board{flex-grow:73;background:var(--snow);border-radius:28px 28px 0 0}.wr #board>section{top:14px}
+.pop{animation:pop .5s;transform-origin:center}
+@supports (transform-box:fill-box){.pop{transform-box:fill-box}}
+@supports not (transform-box:fill-box){use.pop{animation:show .5s}}
+@keyframes show{from{opacity:0}}
+@keyframes pop{0%{transform:scale(0)}65%{transform:scale(1.35)}}
+.hop{animation:hop .5s 2}
+@keyframes hop{50%{transform:translateY(-14px)}}
+#well{position:absolute;z-index:1;top:0;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:center;padding:8px 16px;background:var(--snow)}
+#face{flex:0 0 auto;height:330px;max-height:100%;width:42%;max-width:215px;margin-right:22px;animation:pop .5s}
+#bub{position:relative;background:var(--red);color:#fff;border-radius:26px;padding:16px 20px;text-align:center;font-size:28px;font-size:clamp(24px,6vmin,38px);line-height:1.15}
+#bub:before{content:"";position:absolute;left:-15px;top:50%;margin-top:-12px;border:12px solid transparent;border-left:0;border-right:16px solid var(--red)}
+#bub span{display:block;margin-top:6px}#eq.sumline{white-space:nowrap}
+.lights circle{opacity:0}.lit .lights circle{opacity:1;animation:tw 1s infinite alternate}.lit .lights circle:nth-child(odd){animation-delay:-1s}
+@keyframes tw{to{opacity:.25}}
+#sleigh{position:fixed;z-index:2;top:4vh;left:0;width:62vw;max-width:420px;transform:translateX(-110%);pointer-events:none}
+.fly #sleigh{animation:fly 6s linear 2}
+@keyframes fly{from{transform:translate(-110%,5vh)}50%{transform:translate(60%,-1vh)}to{transform:translate(100vw,3vh)}}
+.fl{position:fixed;top:-12px;border-radius:50%;background:#fff;pointer-events:none;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(30px,105vh)}}
+@media(orientation:landscape) and (max-height:620px),(min-aspect-ratio:13/10){
+#app{flex-direction:row}#scene,.wr #scene{flex:42 1 0px}#board,.wr #board{flex:58 1 0px;background:none}
+#board>section,.wr #board>section,#well{top:12px;bottom:12px;left:8px;right:72px;max-height:640px;max-width:640px;margin:auto;background:var(--snow);border-radius:28px;padding:12px}
+}
+@media(max-height:430px){#board>section,.wr #board>section{padding:6px}#start p{display:none}.big{padding:8px}#labc span{font-size:22px}.g{flex-direction:row;align-items:stretch}.num{width:34px;align-self:center}#ask{display:none}.ans{margin-top:6px}h1,h2{font-size:34px;margin-bottom:4px}
+#grid button{width:calc(11.11% - 8px);height:calc(33.33% - 8px)}.tools button{min-height:44px}.back{margin-top:0;padding:2px}}
+@media(prefers-reduced-motion:reduce){*,.fly #sleigh{animation:none!important;transition:none!important}.fl{display:none}.fly #sleigh{transform:translateX(20vw)}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e3a5f"/><stop offset="1" stop-color="#4f9dbb"/></linearGradient>
+<symbol id="bauble" viewBox="0 0 60 60"><path d="M25 5h10v9H25z" fill="#d79b2c"/><circle cx="30" cy="34" r="22" fill="#d62839"/><path d="M47 20a22 22 0 1 1-33 29 25 25 0 0 0 33-29z" fill="#a51527"/><path d="M9 30q21 11 42 0v8q-21 11-42 0z" fill="#fff"/><ellipse cx="22" cy="21" rx="6" ry="3.5" fill="#ff9aa2" transform="rotate(-35 22 21)"/></symbol>
+<symbol id="star" viewBox="0 0 60 60"><path d="M30 4l8 17 18 2-13 13 3 19-16-9-16 9 3-19L4 23l18-2z" fill="#ffc83d" stroke="#ffc83d" stroke-width="5" stroke-linejoin="round"/><path d="M30 4l8 17 18 2-13 13 3 19-16-9z" fill="#eda21b"/><circle cx="23" cy="30" r="2.6" fill="#6b3f00"/><circle cx="37" cy="30" r="2.6" fill="#6b3f00"/><path d="M25 36q5 5 10 0" fill="none" stroke="#6b3f00" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="cane" viewBox="0 0 60 60"><path d="M21 54V21a11 11 0 0 1 22 0v4" fill="none" stroke="#c9d6dc" stroke-width="13" stroke-linecap="round"/><path d="M21 54V21a11 11 0 0 1 22 0v4" fill="none" stroke="#fff" stroke-width="10.5" stroke-linecap="round"/><path d="M21 54V21a11 11 0 0 1 22 0v4" fill="none" stroke="#d62839" stroke-width="10.5" stroke-dasharray="7 7"/></symbol>
+<symbol id="ginger" viewBox="0 0 60 60"><g stroke="#8e4d1c" stroke-width="13" stroke-linecap="round"><path d="M12 32h36M24 38l-5 14M36 38l5 14"/></g><circle cx="30" cy="16" r="13" fill="#8e4d1c"/><g stroke="#bd6f30" stroke-width="10" stroke-linecap="round"><path d="M12 31h36M24 37l-5 14M36 37l5 14M30 31v8"/></g><circle cx="30" cy="15" r="12" fill="#bd6f30"/><circle cx="25.500" cy="13" r="2" fill="#40210a"/><circle cx="34.500" cy="13" r="2" fill="#40210a"/><path d="M25 19q5 4 10 0M10 27v8M50 27v8" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/><circle cx="30" cy="31" r="2.500" fill="#d62839"/><circle cx="30" cy="39" r="2.500" fill="#d62839"/></symbol>
+<symbol id="gift" viewBox="0 0 60 60"><path d="M8 26h44v29H8z" fill="#1c8a86"/><path d="M34 26h18v29H34z" fill="#126864"/><path d="M5 17h50v11H5z" fill="#27a5a0"/><path d="M25 17h10v38H25z" fill="#ffe3a8"/><path d="M30 17C12 18 12 2 22 5q6 2 8 12 2-10 8-12c10-3 10 13-8 12z" fill="#fff" stroke="#e8c67c" stroke-width="2"/></symbol>
+<symbol id="bell" viewBox="0 0 60 60"><circle cx="30" cy="50" r="6" fill="#9c6410"/><path d="M30 8c15 0 16 14 17 24 1 7 7 9 7 15H6c0-6 6-8 7-15 1-10 2-24 17-24z" fill="#f5b52e"/><path d="M30 8c15 0 16 14 17 24 1 7 7 9 7 15H36c5-14 3-30-6-39z" fill="#d18d16"/><path d="M19 7q11 8 22 0l-2 9q-9-5-18 0z" fill="#d62839"/></symbol>
+</defs></svg>
+<svg id="sky" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h1000v1000H0z" fill="url(#sk)"/><path d="M0 330q160-90 330-20t340-30 330 20v700H0z" fill="#8dc3d6"/><path d="M0 390q230-80 480-20t520-30v660H0z" fill="#c4e1ea"/><path d="M0 425q260-55 520-15t480-10v600H0z" fill="#f6fbfd"/></svg>
+<button class="top" id="home" aria-label="Back to the start" hidden><svg viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M6 10v10h12V10"/></svg></button>
+<button class="top" id="sound" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16 9q2 3 0 6M19 6q4 6 0 12"/><path class="off" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+<main id="app">
+<div id="scene"><svg id="pic" viewBox="0 -8 420 398" role="img" aria-label="A Christmas tree and a reindeer in the snow">
+<ellipse cx="165" cy="368" rx="140" ry="15" fill="#bcd9e4"/><ellipse cx="345" cy="370" rx="62" ry="11" fill="#bcd9e4"/>
+<path d="M146 320h38v44q-19 8-38 0z" fill="#71421f"/><path d="M168 320h16v44l-16 4z" fill="#4e2b12"/>
+<g id="tree"><path d="M165 150C140 235 80 290 22 318q22 16 46 4 24 20 50 4 24 18 48 2 24 16 48-2 26 16 50-4 24 12 44-4C250 290 190 235 165 150z" fill="#0f6b4c"/><path d="M165 150c25 85 85 140 143 168q-20 16-44 4-24 20-50 4c20-60-10-120-49-176z" fill="#0a5039"/>
+<path d="M165 92C146 160 100 208 54 234q20 14 40 2 22 18 46 2 24 16 50 0 22 14 44-2 22 12 42-2C230 208 184 160 165 92z" fill="#17865e"/><path d="M165 92c19 68 65 116 111 142q-20 14-42 2-22 16-44 2c14-50-4-100-25-146z" fill="#0f6b4c"/>
+<path d="M165 34C152 90 118 128 84 150q18 12 34 1 22 16 46 0 24 16 46 0 18 11 36-1C212 128 178 90 165 34z" fill="#1fa172"/><path d="M165 34c13 56 47 94 81 116q-18 12-36 1-18 14-34 4c10-40 0-80-11-121z" fill="#17865e"/>
+<path d="M165 34c-4 18-10 34-18 48 8 6 12-3 18 3 6-6 10 3 18-3-8-14-14-30-18-48z" fill="#f6fbfd"/>
+<g class="lights" id="lights"></g><g id="hung"></g></g>
+<g id="deer" role="button" tabindex="0" aria-label="Hear it again"><path d="M300 368c-4-70 8-112 45-112s50 42 46 112z" fill="#a8703d"/><path d="M352 257c30 4 43 44 39 111h-22c4-50 0-80-17-111z" fill="#85542a"/><ellipse cx="343" cy="336" rx="24" ry="33" fill="#e9c79c"/>
+<g fill="none" stroke="#6b4321" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M325 178c-8-22-22-26-26-50M313 154l-18 0M370 178c8-22 22-26 26-50M382 154h18"/></g>
+<path d="M312 196q-30-16-34 4 8 18 36 14zM382 196q28-16 32 4-8 18-34 14z" fill="#85542a"/><path d="M347 168c30 0 40 20 38 46-2 30-14 50-38 50s-36-20-38-50c-2-26 8-46 38-46z" fill="#a8703d"/><ellipse cx="347" cy="239" rx="29" ry="24" fill="#e9c79c"/>
+<ellipse cx="333" cy="205" rx="6" ry="8" fill="#24130a"/><ellipse cx="362" cy="205" rx="6" ry="8" fill="#24130a"/><circle cx="335" cy="202" r="2.200" fill="#fff"/><circle cx="364" cy="202" r="2.200" fill="#fff"/><circle cx="347" cy="229" r="12" fill="#e02437"/><ellipse cx="343" cy="224" rx="4" ry="2.500" fill="#ffb0b0"/><path d="M335 247q12 10 24 0" fill="none" stroke="#6b3f1c" stroke-width="3" stroke-linecap="round"/>
+<path d="M308 262q38 20 78 0l3 17q-42 20-84 0z" fill="#d62839"/><path d="M318 278l22 6-6 44-22-6z" fill="#b01b2b"/></g>
+</svg></div>
+<div id="board">
+<section id="start"><h1>Decorate the tree</h1><p>Get one right, win a decoration!</p>
+<div class="lv"><button class="big" id="l5" data-l="5"><svg viewBox="0 0 150 30" aria-hidden="true"></svg>Add up to 5</button><button class="big" id="l10" data-l="10"><svg viewBox="0 0 150 30" aria-hidden="true"></svg>Add up to 10</button><button class="big" id="labc"><span aria-hidden="true">abc</span>Write letters</button></div>
+<p id="novoice" hidden>This device can’t read aloud, so a grown-up can help.</p><a class="back" id="back" href="../../" hidden>Back to the dashboard</a></section>
+<section id="play" hidden><div class="sum"><div class="g"><div class="box"><div class="in" id="ga"></div></div><div class="num" id="na"></div></div><div class="plus">+</div><div class="g"><div class="box"><div class="in" id="gb"></div></div><div class="num" id="nb"></div></div></div>
+<p id="ask" aria-live="polite"></p><div class="ans" id="ans"></div></section>
+<section id="abc" hidden><div id="grid"></div></section>
+<section id="write" hidden><div class="padw"><svg id="pad" viewBox="0 8 200 290" role="img"><path d="M8 100H192M8 200H192" stroke="#8fb9ca" stroke-width="1.5" stroke-dasharray="5 5"/><g id="base"></g><g id="ink"></g><g id="guide"><circle r="17" fill="#fff" stroke="#12705a" stroke-width="3"/><use xlink:href="#star" x="-13" y="-13" width="26" height="26"/></g></svg></div>
+<div class="tools"><button id="demo">Show me</button><button id="pick">Letters</button><button id="skip">Next</button></div></section>
+<section id="end" hidden><h2>You did it!</h2><p>Your tree is finished. Happy Christmas!</p><div class="lv"><button class="big" id="again">Play again</button></div></section>
+<div id="well" hidden>
+<svg id="face" viewBox="-10 -95 335 515" aria-hidden="true"><circle cx="34" cy="176" r="22" fill="#eab08a"/><circle cx="260" cy="176" r="22" fill="#dc9c75"/><path d="M34 60h226v130c0 70-50 118-113 118S34 260 34 190z" fill="#f6c6a3"/><path d="M186 60h74v130c0 70-50 118-113 118 60-50 62-140 43-228z" fill="#eab08a"/>
+<path d="M24 166c26 6 40 30 50 52 40 22 106 22 146 0 10-22 24-46 50-52 12 34 6 60-4 76 8 26-4 48-18 58 0 26-18 44-36 48-10 30-40 52-65 62-25-10-55-32-65-62-18-4-36-22-36-48-14-10-26-32-18-58-10-16-16-42-4-76z" fill="#fff" stroke="#c9dbe3" stroke-width="5"/><path d="M270 166c12 34 6 60-4 76 8 26-4 48-18 58 0 26-18 44-36 48-10 30-40 52-65 62 50-60 82-130 73-192 10-22 24-46 50-52z" fill="#dbe8ee"/>
+<path d="M112 250q35 44 70 0-35 10-70 0z" fill="#8f1a28"/><path d="M147 218c-20-18-50-14-64 2-10 12-24 14-34 8 10 30 72 40 98 10 26 30 88 20 98-10-10 6-24 4-34-8-14-16-44-20-64-2z" fill="#fff" stroke="#dbe8ee" stroke-width="3"/>
+<ellipse cx="147" cy="194" rx="25" ry="20" fill="#e58a72"/><ellipse cx="139" cy="187" rx="8" ry="5" fill="#f8b8a4"/><circle cx="74" cy="196" r="17" fill="#ee9d86"/><circle cx="220" cy="196" r="17" fill="#df8a72"/>
+<ellipse cx="103" cy="154" rx="10" ry="13" fill="#24130a"/><ellipse cx="191" cy="154" rx="10" ry="13" fill="#24130a"/><circle cx="107" cy="149" r="4" fill="#fff"/><circle cx="195" cy="149" r="4" fill="#fff"/><path d="M80 126q20-18 42-4M172 122q22-14 42 4" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/>
+<path d="M22 72C20-30 80-88 150-86c80 2 135 60 158 140q-8 14-24 8l-8 12z" fill="#d62839"/><path d="M150-86c80 2 135 60 158 140q-8 14-24 8l-8 12h-34c4-70-30-134-92-160z" fill="#a51527"/><circle cx="300" cy="60" r="21" fill="#fff"/><path d="M285 74a21 21 0 0 0 36-14 26 26 0 0 1-36 14z" fill="#cfdfe6"/><path d="M14 74Q148 34 280 74" fill="none" stroke="#cfdfe6" stroke-width="42" stroke-linecap="round"/><path d="M14 70Q148 30 280 70" fill="none" stroke="#fff" stroke-width="38" stroke-linecap="round"/></svg>
+<div id="bub">Well done!<span id="eq"></span></div></div>
+</div></main>
+<svg id="sleigh" viewBox="0 0 400 120" aria-hidden="true"><path d="M150 62q60 14 130-2" fill="none" stroke="#6b4321" stroke-width="3"/>
+<g fill="#7a4a24"><path d="M262 52q30-10 56 2l14-24 8-2 14 8-2 8-14 2-10 24q-4 10-14 10l14 20-6 3-20-22-22 2-20 18-5-4 12-20q-10-10-5-25z"/><path d="M338 28q-2-16-14-20M334 18l-12 2M344 28q8-12 4-22" fill="none" stroke="#4e2b12" stroke-width="4" stroke-linecap="round"/></g><circle cx="355" cy="38" r="5" fill="#e02437"/>
+<path d="M30 40q-4 46 30 48h74q24-4 22-34l-14-2q-2 12-20 12H76q-22 0-24-24z" fill="#d62839"/><path d="M28 104h118q20 0 24-18" fill="none" stroke="#ffd98a" stroke-width="6" stroke-linecap="round"/><path d="M60 88v14M124 88v14" stroke="#ffd98a" stroke-width="5"/>
+<path d="M38 52q-14-34 14-40 24 4 20 42l-10 10z" fill="#8e5a2c"/><path d="M82 66q-4-32 20-32t24 32z" fill="#c8202f"/><circle cx="104" cy="28" r="13" fill="#f3c3a0"/><path d="M90 30q2 24 16 22 14 0 14-22-14 8-30 0z" fill="#fff"/><path d="M90 24q4-22 22-18-14 2 8 16z" fill="#c8202f"/><path d="M89 23h31" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="90" cy="9" r="5" fill="#fff"/></svg>
+<script>{
+const $=i=>document.getElementById(i),T=10,ITEMS=['bauble','star','cane','ginger','gift','bell'];
+const NAMES={bauble:'baubles',star:'stars',cane:'candy canes',ginger:'gingerbread men',gift:'presents',bell:'bells'};
+const SLOTS=[[165,112],[134,136],[199,136],[120,198],[165,188],[212,200],[82,292],[136,276],[194,278],[248,294]];
+const use=(n,x,y,s,c='')=>`<use xlink:href="#${n}" x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}" class="${c}"/>`;
+const pic=n=>`<svg viewBox="0 0 60 60" aria-hidden="true"><use xlink:href="#${n}"/></svg>`;
+const shuffle=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let sound=true,run=0,level=5,won=0,qs=[],q=null,count=0,lock=false,ac=null,voice=null,mode='start',game='sum';
+try{sound=localStorage.getItem('xmas-sound')!=='off'}catch(e){}
+const later=(ms,f)=>{const r=run;setTimeout(()=>{if(r===run)f()},ms)};
+
+// voice and sounds
+const synth=window.speechSynthesis;
+const pickVoice=()=>{const v=synth?synth.getVoices():[],en=v.filter(x=>/^en/i.test(x.lang));voice=en.find(x=>/^en[-_]GB/i.test(x.lang))||en[0]||null;$('novoice').hidden=!!voice};
+if(synth&&synth.addEventListener)synth.addEventListener('voiceschanged',pickVoice);
+setTimeout(pickVoice,1500);
+// letter sounds are recordings, sounds/a.mp3 to z.mp3, because device voices say letter names
+const clip=new Audio();clip.preload='auto';let after='';
+const hush=()=>{after='';try{clip.pause()}catch(e){}if(synth)synth.cancel()};
+const afterClip=()=>{const t=after;after='';if(t)say(t)};
+clip.addEventListener('ended',afterClip);clip.addEventListener('error',afterClip);
+const saySound=(c,then)=>{hush();if(!sound)return;after=then;clip.src=`sounds/${c}.mp3`;const p=clip.play();if(p&&p.catch)p.catch(e=>{if(e.name!=='AbortError')afterClip()})};
+const say=t=>{after='';try{clip.pause()}catch(e){}if(!sound||!synth||!window.SpeechSynthesisUtterance)return;try{synth.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';if(voice)u.voice=voice;u.rate=.85;u.pitch=1.15;synth.speak(u)}catch(e){}};
+const wake=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+const note=(f,at=0,len=.3,v=.12)=>{if(!sound||!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+len)};
+const scale=[262,294,330,349,392,440,494,523,587,659];
+const jingle=()=>[[659,0],[659,.25],[659,.5],[659,1],[659,1.25],[659,1.5],[659,2],[784,2.25],[523,2.5],[587,2.85],[659,3]].forEach(([f,t])=>note(f,t,.45));
+
+// questions
+const makeQs=()=>{const all=[];for(let a=1;a<level;a++)for(let b=1;a+b<=level;b++)if(level===5||a+b>4)all.push([a,b]);
+ return shuffle(all).slice(0,T).sort((x,y)=>x[0]+x[1]-y[0]-y[1])};
+const choices=s=>{const lo=Math.max(1,s-(Math.random()*3|0));return[lo,lo+1,lo+2]};
+
+const show=m=>{mode=m;for(const s of['start','play','abc','write','end'])$(s).hidden=s!==m;$('home').hidden=m==='start';$('well').hidden=true;document.body.classList.toggle('wr',m==='abc'||m==='write');document.body.classList.toggle('fly',m==='end');$('tree').classList.toggle('lit',m==='end')};
+const hang=pop=>{$('hung').innerHTML=SLOTS.slice(0,won).map(([x,y],i)=>use(ITEMS[i%6],x,y,40,pop&&i===won-1?'pop':'')).join('')+(won>=T?use('star',165,32,62,'pop'):'')};
+const question=()=>`${q.a} add ${q.b}`;
+const items=()=>Array.from(document.querySelectorAll('.it'));
+const clear=()=>{count=0;items().forEach(e=>{e.classList.remove('on');e.lastChild.textContent=''})};
+const mark=e=>{e.classList.add('on');e.lastChild.textContent=++count;note(scale[count-1]);say(String(count))};
+const ask=(t,spoken)=>{$('ask').textContent=t;say(spoken||t)};
+
+let grid=null;
+const fit=()=>{if(!grid||mode!=='play')return;const b=$('ga').parentNode,s=Math.max(20,Math.floor(Math.min(b.clientWidth/grid.c,b.clientHeight/grid.r,92))),k=Math.max(16,Math.min(32,Math.round(s*.38)));
+ for(const g of['ga','gb'])$(g).style.width=s*grid.c+'px';
+ items().forEach(e=>{e.style.width=e.style.height=s+'px';const t=e.lastChild.style;t.minWidth=t.height=t.lineHeight=k+'px';t.fontSize=k*.68+'px'})};
+addEventListener('resize',fit);
+const next=()=>{
+ run++;lock=false;count=0;$('well').hidden=true;const[a,b]=qs[won],n=ITEMS[won%6];q={a,b,n};
+ const m=Math.max(a,b),c=m<3?m:m<5?2:3;
+ for(const[g,k]of[['ga',a],['gb',b]]){$(g).innerHTML=Array(k).fill(`<button class="it" aria-label="Count this one">${pic(n)}<b></b></button>`).join('')}
+ grid={c,r:Math.ceil(m/c)};fit();
+ $('na').textContent=a;$('nb').textContent=b;
+ $('ans').className='ans';$('ans').innerHTML=choices(a+b).map(x=>`<button class="n" data-n="${x}">${x}</button>`).join('');
+ ask('How many altogether?',`${won?'':'Tap the '+NAMES[n]+' to count them. '}What is ${question()}?`)};
+const begin=l=>{wake();game='sum';level=l;won=0;qs=makeQs();hang();show('play');next()};
+const right=btn=>{run++;lock=true;btn.classList.add('yes');[523,659,784].forEach((f,i)=>note(f,i*.1,.4));
+ won++;hang(true);const d=$('deer');d.classList.remove('hop');void d.getBoundingClientRect();d.classList.add('hop');
+ ask(`${q.a} + ${q.b} = ${q.a+q.b}`,`Well done! ${question()} makes ${q.a+q.b}.`);
+ $('eq').className='sumline';$('eq').textContent=$('ask').textContent;later(500,()=>{$('well').hidden=false});
+ later(3900,won<T?next:finish)};
+const finish=()=>{run++;show('end');jingle();later(3700,()=>say('You did it! Your tree is finished. Happy Christmas!'))};
+const wrong=btn=>{run++;lock=true;btn.classList.add('no');btn.disabled=true;note(220,0,.35);clear();ask('Let’s count them together');
+ const all=items();all.forEach((e,i)=>later(1900+i*850,()=>mark(e)));
+ later(1900+all.length*850+300,()=>{lock=false;$('ans').classList.add('ready');ask('Which number is it?',`So, what is ${question()}?`)})};
+
+// letters: each one is a list of strokes in the order and direction taught in UK schools; a stroke of [x,y] is a dot
+const RND='M142 118C130 102 116 99 104 99C74 99 56 122 56 150C56 180 76 201 100 201C124 201 142 180 142 150',HUMP='L60 200L60 140C66 112 84 99 104 99C130 99 140 114 140 138L140 182Q142 204 166 190',BOWL='L60 140C66 112 84 99 104 99C130 99 146 122 146 150C146 180 128 201 102 201C84 201 68 192 60 178',CUP='M58 100L58 160C58 188 72 201 94 201C118 201 140 186 140 158L140 100';
+const L={a:['apple',RND+'L142 100L142 182Q144 204 168 190'],b:['bell','M60 30L60 200'+BOWL],c:['candle','M140 122C130 106 118 99 104 99C74 99 56 122 56 150C56 180 76 201 104 201C120 201 132 194 141 180'],
+d:['drum',RND+'L142 30L142 182Q144 204 168 190'],e:['elf','M60 152L141 152C143 120 126 99 102 99C74 99 56 122 56 150C56 182 78 201 104 201C120 201 132 195 141 183'],f:['fairy','M138 48C130 30 94 24 94 68L94 200','M62 100L128 100'],
+g:['gift',RND+'L142 100L142 235C142 262 124 275 100 275C82 275 66 268 58 256'],h:['hat','M60 30'+HUMP],i:['igloo','M96 100L96 180Q98 204 122 190',[96,60]],j:['jumper','M112 100L112 240C112 268 94 278 68 268',[112,60]],
+k:['king','M65 30L65 200','M130 102L68 154L136 200'],l:['lights','M96 30L96 178Q98 204 122 190'],m:['mitten','M30 100L30 200L30 135C35 110 50 99 64 99C88 99 97 114 97 134L97 200L97 135C102 110 118 99 132 99C156 99 164 114 164 134L164 182Q166 204 186 190'],
+n:['nose','M60 100'+HUMP],o:['orange','M130 107C122 101 112 99 101 99C74 99 56 122 56 150C56 180 76 201 100 201C126 201 145 180 145 150C145 130 140 116 130 107'],p:['present','M60 100L60 275'+BOWL],
+q:['queen',RND+'L142 100L142 275L158 258'],r:['robin','M70 100L70 200L70 140C76 112 94 96 128 104'],s:['star','M138 118C128 102 108 98 96 99C72 101 62 114 64 126C67 146 134 148 138 172C141 190 122 202 100 201C82 201 68 194 60 182'],
+t:['tree','M95 48L95 172Q95 204 130 196','M62 100L130 100'],u:['umbrella',CUP+'L140 182Q142 204 166 190'],v:['vest','M56 100L100 200L144 100'],w:['winter','M32 100L66 200L100 104L134 200L168 100'],x:['box','M60 100L140 200','M140 100L60 200'],
+y:['yellow',CUP+'L140 235C140 262 122 275 98 275C80 275 66 268 58 256'],z:['zip','M60 100L138 100L60 200L142 200']};
+const ABC=Object.keys(L),pad=$('pad');let cur='a',go=0,st=0,pts=[],at=0,last=null,done={},anim=0,began=false;
+try{done=JSON.parse(localStorage.getItem('xmas-letters'))||{}}catch(e){}
+const saying=()=>`${cur} is ${cur==='x'?'in':'for'} ${L[cur][0]}`,sayLetter=()=>saySound(cur,`${L[cur][0]}. Follow the star.`);
+const letters=()=>{wake();game='abc';run++;if(won>=T||mode==='start'){won=0;hang()}show('abc');$('grid').innerHTML=ABC.map(c=>`<button data-c="${c}" class="${done[c]?'done':''}" aria-label="Letter ${c}${done[c]?', done':''}">${c}</button>`).join('');say('Pick a letter')};
+const strokes=()=>L[cur].slice(1);
+const isDot=s=>typeof s!=='string';
+const draw=(s,c,w,x='')=>isDot(s)?`<circle cx="${s[0]}" cy="${s[1]}" r="${w/2+2}" fill="${c}"/>`:`<path d="${s}" stroke="${c}" stroke-width="${w}" ${x}/>`;
+const guide=p=>{$('guide').setAttribute('transform',`translate(${p[0]} ${p[1]})`)};
+const paint=()=>{const S=strokes();
+ $('ink').innerHTML=S.slice(0,st).map(s=>draw(s,'#c8202f',20)).join('')+(st<S.length&&!isDot(S[st])&&at?draw(S[st],'#c8202f',20,`stroke-dasharray="${at*3} 9999"`):'');
+ $('guide').style.display=st<S.length?'':'none';if(st<S.length)guide(pts[at])};
+const sample=s=>{if(isDot(s))return[s];const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',s);const n=p.getTotalLength(),a=[];for(let i=0;i<n;i+=3){const q=p.getPointAtLength(i);a.push([q.x,q.y])}const e=p.getPointAtLength(n);a.push([e.x,e.y]);return a};
+const setStroke=i=>{st=i;at=0;last=null;if(i<strokes().length)pts=sample(strokes()[i]);paint()};
+const setup=()=>{lock=false;$('well').hidden=true;$('base').innerHTML=strokes().map(s=>draw(s,'#fff',30)).join('')+(go?'':strokes().map(s=>isDot(s)?'':draw(s,'#7aa6b8',2.5,'stroke-dasharray="1 8"')).join(''));setStroke(0)};
+const stopDemo=()=>{if(anim){cancelAnimationFrame(anim);anim=0;paint()}};
+const showMe=()=>{stopDemo();setStroke(0);const all=strokes().map(sample);let i=0,j=0;const r0=run,step=()=>{if(r0!==run||mode!=='write'){anim=0;return}
+ guide(all[i][Math.min(j|0,all[i].length-1)]);j+=1.1;if(j>=all[i].length+(isDot(strokes()[i])?25:8)){i++;j=0}
+ if(i<all.length)anim=requestAnimationFrame(step);else{anim=0;paint()}};anim=requestAnimationFrame(step)};
+const write=c=>{run++;stopDemo();cur=c;go=0;began=false;show('write');pad.setAttribute('aria-label',`Trace the letter ${c}`);setup();saySound(c,`${L[c][0]}. Watch the star, then you try.`);later(600,()=>{if(!began)showMe()})};
+const letterDone=()=>{lock=true;[523,659,784].forEach((f,i)=>note(f,i*.1,.4));
+ if(!go){go=1;later(900,()=>{setup();say('Lovely! Now one more time.')});return}
+ run++;done[cur]=1;try{localStorage.setItem('xmas-letters',JSON.stringify(done))}catch(e){}
+ won++;hang(true);saySound(cur,`${L[cur][0]}. Well done!`);$('eq').className='';$('eq').textContent=saying();
+ later(700,()=>{$('well').hidden=false});later(4100,()=>won<T?write(ABC[(ABC.indexOf(cur)+1)%26]):finish())};
+// the finger only moves the star on when it is close to the next part of the stroke, so direction matters
+const touch=(x,y)=>{if(lock||st>=strokes().length)return;const n=pts.length-1,d=i=>Math.hypot(pts[i][0]-x,pts[i][1]-y);
+ let b=at,bd=d(at);for(let i=at+1;i<=Math.min(n,at+10);i++)if(d(i)<bd-.01){bd=d(i);b=i}
+ if(bd>28)return;at=b;
+ if(at>=n-3||(at>=n-8&&d(n)<16)){note(scale[4+st*2]);setStroke(st+1);if(st>=strokes().length)letterDone()}};
+const pos=e=>{const m=pad.getScreenCTM().inverse();return[e.clientX*m.a+m.e,e.clientY*m.d+m.f]};
+const down=e=>{wake();if(lock)return;began=true;stopDemo();last=pos(e);const s=st;touch(...last);if(st!==s)last=null;else paint()};
+const move=e=>{if(!last||lock)return;const p=pos(e),k=Math.max(1,Math.ceil(Math.hypot(p[0]-last[0],p[1]-last[1])/4)),a=last;last=p;const s=st;
+ for(let i=1;i<=k&&st===s;i++)touch(a[0]+(p[0]-a[0])*i/k,a[1]+(p[1]-a[1])*i/k);if(st===s)paint();else last=null};
+const up=()=>{last=null};
+if(window.PointerEvent){
+ pad.addEventListener('pointerdown',e=>{e.preventDefault();try{pad.setPointerCapture(e.pointerId)}catch(x){}down(e)});
+ pad.addEventListener('pointermove',move);for(const n of['pointerup','pointercancel'])pad.addEventListener(n,up);
+}else{ // older browsers: touch events, plus the mouse
+ pad.addEventListener('touchstart',e=>{e.preventDefault();down(e.touches[0])});pad.addEventListener('touchmove',e=>{e.preventDefault();move(e.touches[0])});
+ for(const n of['touchend','touchcancel'])pad.addEventListener(n,up);
+ pad.addEventListener('mousedown',e=>{e.preventDefault();down(e)});addEventListener('mousemove',move);addEventListener('mouseup',up);
+}
+$('grid').onclick=e=>{const b=e.target.closest('[data-c]');if(b)write(b.dataset.c)};
+$('labc').onclick=letters;$('pick').onclick=letters;$('demo').onclick=()=>{if(!lock){wake();sayLetter();showMe()}};$('skip').onclick=()=>{if(!lock)write(ABC[(ABC.indexOf(cur)+1)%26])};
+
+$('play').addEventListener('click',e=>{if(lock)return;wake();
+ const it=e.target.closest('.it'),n=e.target.closest('.n');
+ if(it&&!it.classList.contains('on')){mark(it);if(count===q.a+q.b){$('ans').classList.add('ready');later(1100,()=>ask('Which number is it?',`So, what is ${question()}?`))}}
+ if(n&&!n.disabled)+n.dataset.n===q.a+q.b?right(n):wrong(n)});
+Array.from(document.querySelectorAll('[data-l]')).forEach(b=>{const n=+b.dataset.l,s=n>5?15:26;b.firstChild.innerHTML=Array.from({length:n},(_,i)=>use(ITEMS[i%6],75+(i-(n-1)/2)*s,15,s-1)).join('');b.onclick=()=>begin(n)});
+$('again').onclick=()=>game==='sum'?begin(level):letters();
+$('home').onclick=()=>{run++;hush();won=0;hang();show('start')};
+$('sound').onclick=()=>{sound=!sound;$('sound').setAttribute('aria-pressed',sound);if(!sound)hush();try{localStorage.setItem('xmas-sound',sound?'on':'off')}catch(e){}};
+$('sound').setAttribute('aria-pressed',sound);
+const hear=()=>{wake();if(mode==='write'&&!lock)sayLetter();else if(mode==='play'&&!lock)say(`What is ${question()}?`);else if(mode==='start')say('Hello! Let’s decorate the tree.')};
+$('deer').onclick=hear;$('deer').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hear()}};
+$('lights').innerHTML=[[112,150],[142,158],[188,158],[220,150],[84,234],[116,244],[165,238],[212,244],[246,234],[58,316],[104,328],[150,326],[190,328],[232,326],[276,316]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="6" fill="${['#ffe27a','#ff8d8d','#9be7ff'][i%3]}"/>`).join('');
+for(let i=0;i<22;i++){const f=document.createElement('i'),s=3+i%4*2;f.className='fl';f.style.cssText=`left:${i*37%100}%;width:${s}px;height:${s}px;animation-duration:${9+i%7*2}s;animation-delay:${-i*1.7}s`;document.body.insertBefore(f,$('app'))}
+if(/[?&]hub/.test(location.search))$('back').hidden=false;
+const hot=window.claude&&window.claude.hot;
+const boot=d=>{if(d&&L[d.cur]){game='abc';won=d.won;hang();write(d.cur)}else if(d&&d.qs&&d.qs[d.won]){level=d.level;won=d.won;qs=d.qs;hang();show('play');next()}};
+if(hot&&hot.snapshot)hot.snapshot(()=>mode==='play'?{level,won,qs}:mode==='write'?{cur,won}:{});
+if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
+}</script></body></html>

@@ -1,11 +1,11 @@
 # Blackwood Hub
 
-The Blackwood family dashboard: today's plans, the week ahead, a shared shopping list and jobs list, and (later) heating, music and photos. One web app that installs on Android phones from Chrome and runs full screen on a kitchen wall screen.
+The Blackwood family dashboard: today's plans, the week ahead, a shared shopping list and to-do list, and (later) heating, music and photos. One web app that installs on Android phones from Chrome and runs full screen on a kitchen wall screen.
 
 ## What works today
 
 - **Calendar:** reads Google Calendar, one colour per calendar/person. Today, tomorrow and the week ahead.
-- **Shopping and Jobs lists:** stored in Google Tasks (lists called "Shopping" and "Jobs", created on first use), so they also work from the Google Tasks app.
+- **Shopping and To-dos lists:** stored in Google Tasks (lists called "Shopping" and "Jobs", created on first use), so they also work from the Google Tasks app.
 - **Voice:** tap the mic and say "add milk to the shopping list" (Chrome on Android).
 - **Weather:** the next six hours and tomorrow's forecast in the top bar, for a postcode set in Settings. From the Met Office, see [docs/weather.md](docs/weather.md).
 - **Matt’s runs this week:** the current week of a running plan, pasted in Settings > Running plan and kept in the family Google account. The format is at the top of `src/lib/runs.ts`.

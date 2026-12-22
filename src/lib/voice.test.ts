@@ -10,6 +10,8 @@ describe('parseVoice', () => {
   it('routes jobs and to-dos', () => {
     expect(parseVoice('Put book the MOT on the jobs list')).toEqual({ list: 'jobs', title: 'Book the mot' });
     expect(parseVoice('add clean the car to my to do list')).toEqual({ list: 'jobs', title: 'Clean the car' });
+    expect(parseVoice('add clean the car to my to-dos')).toEqual({ list: 'jobs', title: 'Clean the car' });
+    expect(parseVoice('add clean the car to the to dos')).toEqual({ list: 'jobs', title: 'Clean the car' });
   });
   it('ignores empty phrases', () => {
     expect(parseVoice('')).toBeNull();

@@ -76,7 +76,7 @@
   main > div { display: flex; flex-direction: column; min-height: 0; }
   main > div > :global(.tile) { flex: 1; }
   main.phone { grid-template-columns: minmax(0, 1fr); max-width: 560px; margin: 0 auto; padding: 14px 14px 110px; }
-  /* Tall screens wider than a phone, such as the fridge: fill the width, with Shopping and Jobs side by side. */
+  /* Tall screens wider than a phone, such as the fridge: fill the width, with Shopping and To-dos side by side. */
   @media (min-width: 600px) {
     main.phone { max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     main.phone > div { grid-column: 1 / -1; }

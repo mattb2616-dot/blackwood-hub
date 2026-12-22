@@ -5,7 +5,7 @@ export interface VoiceCommand {
   title: string;
 }
 
-const JOBS = /\b(to ?-?do|jobs?|tasks?|chores?)\b/;
+const JOBS = /\b(to ?-?dos?|jobs?|tasks?|chores?)\b/;
 
 /**
  * Turns a spoken phrase into a list item.
@@ -16,7 +16,7 @@ export function parseVoice(text: string): VoiceCommand | null {
   let t = text.toLowerCase().replace(/[.?!,]/g, ' ').replace(/\s+/g, ' ').trim();
   if (!t) return null;
   t = t.replace(/^(hey |ok |okay )?(please )?(can you |could you )?(add|put|remember)( some| an?)? /, '');
-  const tail = /(^|\s+)(to|on|onto)\s+(the|my|our)?\s*(shopping|to ?-?do|jobs?|tasks?|chores?)?\s*(list)?\s*(please)?$/;
+  const tail = /(^|\s+)(to|on|onto)\s+(the|my|our)?\s*(shopping|to ?-?dos?|jobs?|tasks?|chores?)?\s*(list)?\s*(please)?$/;
   const m = t.match(tail);
   const list: ListKind = m && JOBS.test(m[0]) ? 'jobs' : 'shop';
   t = t.replace(tail, '').trim();

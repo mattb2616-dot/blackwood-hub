@@ -22,7 +22,7 @@
         const cmd = parseVoice(heard);
         if (cmd) {
           hub.add(cmd.list, cmd.title);
-          heard = `Added “${cmd.title}” to ${cmd.list === 'shop' ? 'Shopping' : 'Jobs'}`;
+          heard = `Added “${cmd.title}” to ${cmd.list === 'shop' ? 'Shopping' : 'To-dos'}`;
         } else heard = 'Try “add milk to the shopping list”';
       }
     };

@@ -45,7 +45,7 @@
 
   <h4>Google account</h4>
   {#if hub.source.kind === 'google' || hub.settings.connected}
-    <p>Connected. Calendars come from this account, and the lists are the “{LIST_NAMES.shop}” and “{LIST_NAMES.jobs}” lists in Google Tasks.</p>
+    <p>Connected. Calendars come from this account, and the lists are kept in Google Tasks (To-dos is the list called “{LIST_NAMES.jobs}” there).</p>
     <button class="rbtn" onclick={() => hub.disconnect()}>Disconnect</button>
   {:else if hub.canConnect}
     <p>Showing sample data. Sign in with the family Google account to see your real calendar and lists.</p>

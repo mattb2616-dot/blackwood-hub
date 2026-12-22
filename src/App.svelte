@@ -11,6 +11,7 @@
   import Voice from './components/Voice.svelte';
   import Settings from './components/Settings.svelte';
   import MyTasks from './components/MyTasks.svelte';
+  import Runs from './components/Runs.svelte';
   import Weather from './components/Weather.svelte';
   import { weather } from './lib/weather.svelte';
   import AddEvent from './components/AddEvent.svelte';
@@ -53,7 +54,7 @@
   <div style:grid-area={wall ? "today" : null}><Today /></div>
   <div style:grid-area={wall ? "shop" : null} class="half"><List kind="shop" /></div>
   <div style:grid-area={wall ? "jobs" : null} class="stack half"><List kind="jobs" />{#if todoist.on}<MyTasks />{/if}</div>
-  <div style:grid-area={wall ? "week" : null}><Week /></div>
+  <div style:grid-area={wall ? "week" : null} class="stack"><Week />{#if hub.runs.length}<Runs />{/if}</div>
   <div style:grid-area={wall ? "heat" : null}><Heating /></div>
   <div style:grid-area={wall ? "music" : null}><Music /></div>
   <div style:grid-area={wall ? "photo" : null}><Photos /></div>

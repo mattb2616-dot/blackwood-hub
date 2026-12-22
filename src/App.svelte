@@ -18,6 +18,7 @@
   import Dinner from './components/Dinner.svelte';
   import DinnerAlert from './components/DinnerAlert.svelte';
   import DinnerTile from './components/DinnerTile.svelte';
+  import GameTile from './components/GameTile.svelte';
   import AddEvent from './components/AddEvent.svelte';
   import { todoist } from './lib/todoist.svelte';
 
@@ -60,10 +61,10 @@
   <div style:grid-area={wall ? "head" : null} class="headwrap">
     <Clock />
     <Weather onsetup={() => (settingsOpen = true)} />
-    {#if wall && dinner.inSeason}<DinnerTile compact />{/if}
+    {#if wall && dinner.inSeason}<DinnerTile compact /><GameTile compact />{/if}
     {#if wall}<Voice inline /><button class="gear" onclick={() => (settingsOpen = true)} aria-label="Settings">⚙</button>{/if}
   </div>
-  {#if dinner.inSeason && !wall}<div><DinnerTile /></div>{/if}
+  {#if dinner.inSeason && !wall}<div class="half"><DinnerTile /></div><div class="half"><GameTile /></div>{/if}
   <div style:grid-area={wall ? "today" : null}><Today /></div>
   <div style:grid-area={wall ? "jobs" : null} class="stack half"><List kind="jobs" />{#if todoist.on && !narrow}<MyTasks />{/if}</div>
   <div style:grid-area={wall ? "shop" : null} class="half"><List kind="shop" /></div>

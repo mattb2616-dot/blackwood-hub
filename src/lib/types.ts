@@ -58,4 +58,6 @@ export interface DataSource {
   /** Saved copies of the Christmas dinner timer, normally one (see dinner.ts). */
   dinner(): Promise<string[]>;
   saveDinner(text: string): Promise<void>;
+  /** Names the family for dinner notifications; null when there's no shared account. */
+  dinnerHome(): Promise<string | null>;
 }

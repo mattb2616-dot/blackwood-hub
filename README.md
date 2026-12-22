@@ -9,7 +9,7 @@ The Blackwood family dashboard: today's plans, the week ahead, a shared shopping
 - **Voice:** tap the mic and say "add milk to the shopping list" (Chrome on Android).
 - **Weather:** the next six hours and tomorrow's forecast in the top bar, for a postcode set in Settings. From the Met Office, see [docs/weather.md](docs/weather.md).
 - **Matt’s runs this week:** the current week of a running plan, pasted in Settings > Running plan and kept in the family Google account. The format is at the top of `src/lib/runs.ts`.
-- **Christmas dinner:** an oven timer at `#dinner`, linked from the home screen 18–26 December. Mark the first dish as in, by tap or voice ("the pork's in"), and it alerts for each dish after that with its temperature. Shared between screens through a Google Tasks list. Alerts need the app open and the screen on. The dishes are in `src/lib/dinner.ts`.
+- **Christmas dinner:** an oven timer at `#dinner`, linked from the home screen 18–26 December. Mark the first dish as in, by tap or voice ("the pork's in"), and it alerts for each dish after that with its temperature. Shared between screens through a Google Tasks list. With notifications turned on (Android phones signed in through the service), reminders arrive with the app closed, sent by a Cloudflare Durable Object in `worker/src/reminders.ts`; other screens need the app open. The dishes are in `src/lib/dinner.ts`.
 - **Layouts:** phone layout, plus three wall-screen layouts (Planner, Kitchen, Calm) chosen in Settings.
 - **Sample data:** until Google is connected, the app shows realistic sample data.
 

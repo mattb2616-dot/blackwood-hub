@@ -167,6 +167,11 @@ export async function finishLongSignIn(): Promise<boolean> {
   return true;
 }
 
+/** Asks the sign-in service for something on behalf of this signed-in device. */
+export function callService<T>(path: string, body: object): Promise<T> {
+  return service<T>(path, { ...body, key: localStorage.getItem(DEVICE_KEY) });
+}
+
 /** Gets a fresh hour-long token without anyone tapping. Throws AuthExpired if the device must sign in again. */
 export async function renewToken(): Promise<Stored> {
   const key = localStorage.getItem(DEVICE_KEY);
@@ -341,8 +346,12 @@ export class GoogleSource implements DataSource {
     return tasks.map((t) => t.notes!);
   }
 
+  async dinnerHome(): Promise<string> {
+    return (this.dinnerList ??= (await this.findList(DINNER_LIST)) ?? (await this.createList(DINNER_LIST)));
+  }
+
   async saveDinner(text: string) {
-    const list = (this.dinnerList ??= await this.createList(DINNER_LIST));
+    const list = await this.dinnerHome();
     const url = `https://tasks.googleapis.com/tasks/v1/lists/${list}/tasks`;
     const body = JSON.stringify({ title: 'Used by Blackwood Hub, please leave', notes: text });
     if (this.dinnerTask) await this.api(`${url}/${this.dinnerTask}`, { method: 'PATCH', body });

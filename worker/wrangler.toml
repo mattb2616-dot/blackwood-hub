@@ -13,3 +13,12 @@ ALEXA_SKILL_ID = "amzn1.ask.skill.d0b56cfa-9197-49c6-b94b-0098cb6088e8"
 # Secrets, set by the deploy workflow (never in this file):
 #   GOOGLE_CLIENT_SECRET  from the Google Cloud client
 #   ENC_KEY               random key that locks each device's saved Google key; made once, on first deploy
+
+# Oven timer notifications (src/reminders.ts). The SQLite kind is the one on Cloudflare's free plan.
+[[durable_objects.bindings]]
+name = "REMINDERS"
+class_name = "Reminders"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Reminders"]

@@ -1,13 +1,16 @@
 import { importKey, open, seal } from './crypto';
 import { handleAlexa } from './alexa';
 
+export { Reminders } from './reminders';
+
 /*
  * Keeps Blackwood Hub signed in to Google.
  *   POST /exchange {code, redirect_uri}  ->  {access_token, expires_in, key}   after a Google sign-in on a device
  *   POST /refresh  {key}   ->  {access_token, expires_in}        whenever the hour-long token runs out
  *   POST /alexa                                                  the private Alexa skill (see alexa.ts)
  *   POST /weather  {lat, lon, hourly?}  ->  the Met Office DataHub daily or hourly forecast (site-specific), using MET_OFFICE_API_KEY
- * "key" is the device's Google refresh token, locked with ENC_KEY. Nothing is stored here.
+ *   POST /push/... {key, home}  ->  oven timer notifications (see reminders.ts). "home" is the family's Google Tasks list for the timer
+ * "key" is the device's Google refresh token, locked with ENC_KEY. Nothing is stored here, except by the reminders.
  * To cut every device off, remove Blackwood Hub at myaccount.google.com/permissions.
  */
 
@@ -19,6 +22,8 @@ export interface Env {
   ALEXA_SKILL_ID?: string;
   /** Optional. From datahub.metoffice.gov.uk (Site Specific forecast, free plan). Without it /weather answers 501. */
   MET_OFFICE_API_KEY?: string;
+  /** One store per family (reminders.ts). */
+  REMINDERS?: { idFromName(name: string): unknown; get(id: unknown): { fetch(url: string, init: RequestInit): Promise<Response> } };
 }
 
 const MET_OFFICE = 'https://data.hub.api.metoffice.gov.uk/sitespecific/v0/point';
@@ -96,7 +101,7 @@ export default {
     if (req.method === 'OPTIONS') return reply(null, 204, origin);
     if (req.method !== 'POST') return reply({ error: 'method_not_allowed' }, 405, origin);
 
-    let input: { code?: string; key?: string; redirect_uri?: string; lat?: unknown; lon?: unknown; hourly?: unknown };
+    let input: { code?: string; key?: string; redirect_uri?: string; lat?: unknown; lon?: unknown; hourly?: unknown; home?: unknown };
     try {
       input = await req.json();
     } catch {
@@ -114,6 +119,16 @@ export default {
     }
 
     const key = await importKey(env.ENC_KEY);
+
+    if (path.startsWith('/push/') && typeof input.key === 'string') {
+      if (!(await open(key, input.key))) return reply({ error: 'bad_key' }, 401, origin);
+      // The list's id is long, random and only visible to the family's own account, so it's what keeps families apart.
+      if (typeof input.home !== 'string' || !/^[\w-]{16,200}$/.test(input.home)) return reply({ error: 'bad_home' }, 400, origin);
+      if (!env.REMINDERS) return reply({ error: 'no_reminders' }, 501, origin);
+      const { key: _, home, ...rest } = input;
+      const res = await env.REMINDERS.get(env.REMINDERS.idFromName(home as string)).fetch(`https://reminders${path}`, { method: 'POST', body: JSON.stringify(rest) });
+      return reply(await res.json(), res.status, origin);
+    }
 
     if (path === '/exchange' && typeof input.code === 'string') {
       // The app sends Google back to its own page; that address must be on the same site that called us.

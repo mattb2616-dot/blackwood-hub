@@ -1,6 +1,9 @@
 import { hub } from './hub.svelte';
 import { randomId } from './id';
-import { duration, dueSteps, makePlan, mergeStates, parseDinnerVoice, readState, stateText, stepDetail, stepTitle, type Dish, type DinnerState, type Step } from './dinner';
+import type { DataSource } from './types';
+import { callService, hasDeviceKey } from './google';
+import { clearNotification, pushState, testPush, turnOffPush, turnOnPush, type PushState } from './push';
+import { duration, dueSteps, makePlan, mergeStates, parseDinnerVoice, readState, reminders, revision, stateText, stepDetail, stepTitle, type Dish, type DinnerState, type Step } from './dinner';
 
 const KEY = 'bh-dinner';
 const SYNC_MS = 10_000;
@@ -25,6 +28,10 @@ class Dinner {
   awake = $state(false);
   /** Shared with the other screens; false when Google can't be reached. */
   shared = $state(true);
+  /** Notifications on this phone when the app is closed. */
+  push = $state<PushState>('unsupported');
+  pushNote = $state('');
+  pushBusy = $state(false);
   private snoozed = $state<Record<string, number>>({});
   private audio: AudioContext | null = null;
   private lock: { release(): Promise<void> } | null = null;
@@ -36,6 +43,11 @@ class Dinner {
   plan = $derived(makePlan(this.state, this.now));
   /** What this screen should be alerting about. */
   due = $derived(dueSteps(this.plan, this.now).filter((s) => !(this.snoozed[s.key] > this.now)));
+  /** The wait for the next step: from the step before it (or the last thing marked) until it's due. */
+  wait = $derived.by(() => {
+    const before = this.plan.steps.filter((s) => s.done).map((s) => s.at);
+    return this.next ? this.next.at - Math.max(0, ...before) : 0;
+  });
   next = $derived(this.plan.steps.find((s) => !s.done) ?? null);
   /** Offered on the home screen in the days around Christmas, and whenever something is cooking. */
   inSeason = $derived.by(() => {
@@ -53,9 +65,11 @@ class Dinner {
       this.tick();
       if (document.visibilityState !== 'visible') return;
       this.keepAwake();
+      this.checkPush();
       this.sync();
     });
     setInterval(() => this.tick(), 1000);
+    this.checkPush();
   }
 
   private tick() {
@@ -75,6 +89,7 @@ class Dinner {
   mark(step: Step, done = true) {
     const at = Date.now();
     this.state.marks[step.key] = { v: done ? at : null, at };
+    if (done) clearNotification(step.key).catch(() => {});
     // Undoing "it's in" also undoes "it's out".
     if (!done && step.kind === 'in') this.state.marks[`${step.dish.id}:out`] = { v: null, at };
     this.changed();
@@ -113,6 +128,7 @@ class Dinner {
     this.now = Date.now();
     this.keepAwake();
     this.saveLocal();
+    this.planChanged = true;
     this.sync(true);
   }
 
@@ -150,6 +166,8 @@ class Dinner {
         }
         const text = stateText(merged);
         if (text !== stateText(remote)) await source.saveDinner(text);
+        // Not worth holding up sharing for, and tried again at the next sync.
+        await this.sendReminders(source).catch(() => {});
       });
       this.shared = true;
     } catch {
@@ -161,6 +179,69 @@ class Dinner {
       this.sync();
     }
   }
+
+  /* ---- Notifications with the app closed ---- */
+
+  private planChanged = false;
+  private lastPlan = '';
+
+  /** Gives the reminder service the steps still to come, when they've changed. */
+  private async sendReminders(source: DataSource) {
+    if (!hasDeviceKey() || (!this.planChanged && !this.plan.started)) return;
+    this.now = Date.now();
+    const steps = reminders(this.plan);
+    const text = JSON.stringify(steps);
+    if (text === this.lastPlan && !this.planChanged) return;
+    this.planChanged = false;
+    try {
+      await callService('/push/plan', { home: await source.dinnerHome(), rev: revision(this.state), steps });
+      this.lastPlan = text;
+    } catch (e) {
+      this.planChanged = true;
+      throw e;
+    }
+  }
+
+  private async checkPush() {
+    this.push = hasDeviceKey() ? await pushState().catch(() => 'unsupported' as const) : 'unsupported';
+  }
+
+  private async withPush(work: (home: string) => Promise<string>) {
+    if (this.pushBusy) return;
+    this.pushBusy = true;
+    this.pushNote = '';
+    try {
+      const home = await hub.withSource((source) => source.dinnerHome());
+      if (!home) throw new Error('Connect Google first, in Settings.');
+      this.pushNote = await work(home);
+    } catch (e) {
+      this.pushNote = `That didn’t work: ${e instanceof Error ? e.message : e}`;
+    }
+    await this.checkPush();
+    this.pushBusy = false;
+  }
+
+  /** Called from a tap. */
+  async enablePush() {
+    // Asked first, while the browser still counts this as part of the tap.
+    if ((await Notification.requestPermission()) !== 'granted') return this.checkPush();
+    return this.withPush(async (home) => {
+      await turnOnPush(home);
+      return '';
+    });
+  }
+
+  disablePush = () =>
+    this.withPush(async (home) => {
+      await turnOffPush(home);
+      return '';
+    });
+
+  testPush = () =>
+    this.withPush(async (home) => {
+      await testPush(home);
+      return 'Lock your phone now. A test notification will arrive in about 10 seconds.';
+    });
 
   /* ---- Getting attention ---- */
 
@@ -175,7 +256,6 @@ class Dinner {
       if (this.sound) this.beep();
     }
     this.keepAwake();
-    if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
   }
 
   private beep() {
@@ -199,9 +279,9 @@ class Dinner {
     if (navigator.vibrate) navigator.vibrate([250, 100, 250]);
   }
 
-  /** A phone notification when the app is in the background. Not reliable once the phone locks: the browser may pause the app. */
+  /** A stand-in for a phone that allows notifications but isn't getting them from the service: works until the browser pauses the app. */
   private async notify() {
-    if (document.visibilityState === 'visible' || !('Notification' in window) || Notification.permission !== 'granted') return;
+    if (this.push === 'on' || document.visibilityState === 'visible' || !('Notification' in window) || Notification.permission !== 'granted') return;
     for (const s of this.due) {
       const id = `${s.key}@${s.at}`;
       if (this.notified.has(id)) continue;

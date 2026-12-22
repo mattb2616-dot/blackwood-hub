@@ -12,7 +12,7 @@ export default defineConfig({
   plugins: [
     svelte(),
     // A second copy of the app for old browsers (Samsung Family Hub fridges). Phones still load the normal one.
-    legacy({ targets: ['chrome >= 56'], modernPolyfills: false }),
+    legacy({ targets: ['chrome >= 49'], modernPolyfills: false }),
     legacyStyles(),
     VitePWA({
       registerType: 'autoUpdate',
@@ -37,7 +37,7 @@ export default defineConfig({
         navigateFallback: 'index.html',
         runtimeCaching: [],
         // Phones never use the old-browser files, so don't download them.
-        globIgnores: ['**/*legacy*']
+        globIgnores: ['**/*legacy*', 'fridge.html']
       }
     })
   ],

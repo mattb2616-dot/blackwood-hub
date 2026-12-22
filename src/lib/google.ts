@@ -39,7 +39,7 @@ const SCOPES =
 const TOKEN_KEY = 'bh-google-token';
 const DEVICE_KEY = 'bh-google-key';
 const STATE_KEY = 'bh-google-state';
-/** Names of the Google Tasks lists the app uses; created on first use. */
+/** Names of the Google Tasks lists the app uses; created on first use. The app shows "Jobs" as "To-dos", but finds the list by this name. */
 export const LIST_NAMES: Record<ListKind, string> = { shop: 'Shopping', jobs: 'Jobs' };
 
 /** The Google Tasks list that holds the running plan (see runs.ts); created when a plan is saved. */

@@ -60,10 +60,10 @@ describe('handleAlexa', () => {
     expect(JSON.parse(post.body!)).toEqual({ title: 'Milk' });
   });
 
-  it('adds to jobs, making the list if needed', async () => {
+  it('adds to the to-do list, making the list if needed', async () => {
     const calls = fakeTasks([{ id: 'L1', title: 'Shopping' }]);
     const r = await handleAlexa(req(intent('AddJobIntent', 'fix the gate')), env, NOW);
-    expect(speech(r)).toBe('Added fix the gate to jobs.');
+    expect(speech(r)).toBe('Added fix the gate to the to-do list.');
     expect(calls.some((c) => c.url.endsWith('/lists/new-list/tasks') && c.method === 'POST')).toBe(true);
   });
 

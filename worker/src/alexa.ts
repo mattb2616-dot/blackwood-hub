@@ -1,7 +1,7 @@
 /*
  * The private "Blackwood Hub" Alexa skill.
  *   "Alexa, ask Blackwood Hub to add milk to the shopping list"
- *   "Alexa, ask Blackwood Hub to add fix the gate to jobs"
+ *   "Alexa, ask Blackwood Hub to add fix the gate to the to-do list"
  *   "Alexa, ask Blackwood Hub what's on the shopping list"
  * Alexa account linking signs in to Google (the shared Gmail) and sends its token with each request,
  * so this service still stores nothing. Items go into the same Google Tasks lists the app shows.
@@ -9,7 +9,7 @@
 
 export type ListKind = 'shop' | 'jobs';
 const LIST_NAMES: Record<ListKind, string> = { shop: 'Shopping', jobs: 'Jobs' };
-const SPOKEN: Record<ListKind, string> = { shop: 'the shopping list', jobs: 'jobs' };
+const SPOKEN: Record<ListKind, string> = { shop: 'the shopping list', jobs: 'the to-do list' };
 
 interface AlexaRequest {
   context?: { System?: { application?: { applicationId?: string }; user?: { accessToken?: string } } };
@@ -40,7 +40,7 @@ function say(text: string, end = true, extra: object = {}) {
 export function tidyItem(raw: string): string {
   let s = raw.trim().replace(/\s+/g, ' ');
   s = s.replace(/\s+(please|thanks|thank you)$/i, '');
-  s = s.replace(/\s+(to|on|onto)\s+(the|my|our)\s+(shopping|jobs?|to ?do)(\s+list)?$/i, '');
+  s = s.replace(/\s+(to|on|onto)\s+(the|my|our)\s+(shopping|jobs?|to ?-?dos?)(\s+list)?$/i, '');
   return s ? s[0].toUpperCase() + s.slice(1) : s;
 }
 
@@ -84,11 +84,11 @@ export async function handleAlexa(body: AlexaRequest, env: AlexaEnv, now = Date.
 
   const name = r.intent.name;
   if (name === 'AMAZON.HelpIntent')
-    return { status: 200, json: say('Say, add milk to the shopping list, or add fix the gate to jobs. You can also ask what’s on the shopping list.', false) };
+    return { status: 200, json: say('Say, add milk to the shopping list, or add fix the gate to the to-do list. You can also ask what’s on the shopping list.', false) };
   if (name === 'AMAZON.StopIntent' || name === 'AMAZON.CancelIntent' || name === 'AMAZON.NavigateHomeIntent')
     return { status: 200, json: say('OK.') };
   const what = INTENTS[name];
-  if (!what) return { status: 200, json: say('Sorry, I can only add to the shopping list or jobs. Try, add milk to the shopping list.') };
+  if (!what) return { status: 200, json: say('Sorry, I can only add to the shopping list or the to-do list. Try, add milk to the shopping list.') };
 
   const token = body.context?.System?.user?.accessToken ?? body.session?.user?.accessToken;
   if (!token) return { status: 200, json: say('Please link Blackwood Hub to your Google account in the Alexa app first.', true, { card: { type: 'LinkAccount' } }) };

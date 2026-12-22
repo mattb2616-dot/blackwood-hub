@@ -5,7 +5,7 @@
   let text = $state('');
   const items = $derived([...hub.lists[kind]].sort((a, b) => Number(a.done) - Number(b.done)));
   const left = $derived(items.filter((x) => !x.done).length);
-  const title = $derived(kind === 'shop' ? 'Shopping' : 'Jobs');
+  const title = $derived(kind === 'shop' ? 'Shopping' : 'To-dos');
   let editing = $state<string | null>(null);
   let draft = $state('');
   function startEdit(item: ListItem) {
@@ -33,7 +33,7 @@
 </script>
 
 <section class="tile">
-  <h2>{title} <small>{left} {kind === 'shop' ? 'to get' : 'to do'}</small></h2>
+  <h2>{title} <small>{left} {kind === 'shop' ? 'to get' : 'left'}</small></h2>
   <ul>
     {#each items as item (item.id)}
       <li class:done={item.done}>
@@ -59,7 +59,7 @@
     <button class="clear" onclick={() => hub.clearDone(kind)}>Clear ticked</button>
   {/if}
   <form onsubmit={submit}>
-    <input bind:value={text} placeholder={kind === 'shop' ? 'Add an item' : 'Add a job'} aria-label={`Add to ${title}`} enterkeyhint="done" />
+    <input bind:value={text} placeholder={kind === 'shop' ? 'Add an item' : 'Add a to-do'} aria-label={`Add to ${title}`} enterkeyhint="done" />
     <button>Add</button>
   </form>
 </section>

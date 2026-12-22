@@ -3,7 +3,7 @@
 Once this is done, any of your Echos understands:
 
 - "Alexa, ask **Blackwood Hub** to add milk to the shopping list"
-- "Alexa, ask Blackwood Hub to add fix the gate to jobs"
+- "Alexa, ask Blackwood Hub to add fix the gate to the to do list"
 - "Alexa, ask Blackwood Hub what's on the shopping list"
 
 The skill is private to your Amazon account, so Amazon doesn't need to review it. Plain "Alexa, add milk to my shopping list" still goes to Alexa's own list, because Amazon doesn't let other apps use that.

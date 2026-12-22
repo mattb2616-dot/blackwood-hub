@@ -18,6 +18,8 @@ export interface Dish {
   rest: number;
   /** Shown when it starts, e.g. "Cover with foil". */
   note?: string;
+  /** Has no "take it out" step of its own, like fat heating for the potatoes that go into it. */
+  startOnly?: boolean;
   /** Shown when it should be done. */
   after?: string;
   /** Where the recipe came from. */
@@ -61,9 +63,10 @@ export interface Plan {
  * The pork is an estimate for reheating a big batch, so it says to check. The sprouts are Abel & Cole's recipe.
  */
 export const DEFAULT_DISHES: Dish[] = [
-  { id: 'parboil', name: 'Potatoes (parboil)', where: 'Hob', temp: 0, mins: 20, rest: 65, note: 'Turn on ovens 1 and 2 to 200°C (180°C fan) now too. Bring the potatoes to the boil in salted water, then simmer for 2 minutes.', after: 'Drain, shake to roughen the edges and dust with flour. Put the roasting tin with the duck fat in oven 1 to get hot.' },
+  { id: 'parboil', name: 'Potatoes (parboil)', where: 'Hob', temp: 0, mins: 20, rest: 65, note: 'Turn on ovens 1 and 2 to 200°C (180°C fan) now too. Bring the potatoes to the boil in salted water, then simmer for 2 minutes.', after: 'Drain, shake to roughen the edges and dust with flour.' },
+  { id: 'fat', name: 'Duck fat', where: 'Oven 1', temp: 200, mins: 10, rest: 60, startOnly: true, note: 'Put the duck fat in the roasting tin and heat it, ready for the potatoes.' },
   { id: 'pork', name: 'Pulled pork', where: 'Oven 2', temp: 200, mins: 60, rest: 10, note: 'Spread it out, add a splash of stock and cover tightly with foil. Stir halfway.', after: 'It must be steaming hot all the way through. If not, give it longer. Keep it covered.' },
-  { id: 'potatoes', name: 'Roast potatoes', where: 'Oven 1', temp: 200, mins: 60, rest: 0, note: 'Straight into the hot duck fat, in one layer. Turn them every 15 to 20 minutes. Turn oven 3 on to 200°C (180°C fan) now too.', after: 'They should be golden and crisp.' },
+  { id: 'potatoes', name: 'Roast potatoes', where: 'Oven 1', temp: 200, mins: 60, rest: 0, note: 'Take care, the duck fat will be very hot. Lower them in, in one layer, and turn to coat. Turn them every 15 to 20 minutes. Turn oven 3 on to 200°C (180°C fan) now too.', after: 'They should be golden and crisp.' },
   { id: 'sausagemeat', name: 'Apple and honey stuffing', where: 'Oven 3', temp: 200, mins: 40, rest: 5, note: 'If you roll it into balls, turn them now and then.', after: 'Check it’s steaming hot with no raw meat inside.' },
   { id: 'stuffing', name: 'Chestnut and cranberry stuffing balls', where: 'Oven 3', temp: 200, mins: 35, rest: 5, note: 'On greaseproof paper. Swap the trays round halfway.', after: 'Check they’re steaming hot with no raw meat inside.' },
   { id: 'pigs', name: 'Pigs in blankets', where: 'Oven 3', temp: 200, mins: 33, rest: 7, note: 'On greaseproof paper.', after: 'Check they’re steaming hot with no raw meat inside.' },
@@ -131,7 +134,7 @@ export function makePlan(s: DinnerState, now: number): Plan {
       .filter((o) => o !== t && o.d.where === t.d.where && t.d.where !== 'Hob' && o.d.temp !== t.d.temp && o.inAt < t.outAt && o.outAt > t.inAt)
       .map((o) => o.d);
     steps.push({ key: `${t.d.id}:in`, kind: 'in', dish: t.d, at: t.inAt, done: t.inDone !== null, clash });
-    steps.push({ key: `${t.d.id}:out`, kind: 'out', dish: t.d, at: t.outAt, done: t.outDone !== null, clash: [] });
+    if (!t.d.startOnly) steps.push({ key: `${t.d.id}:out`, kind: 'out', dish: t.d, at: t.outAt, done: t.outDone !== null, clash: [] });
   }
   steps.sort((a, b) => a.at - b.at);
   return { started, steps, ready: Math.max(...times.map((t) => t.outAt + t.d.rest * MIN)) };
@@ -181,10 +184,11 @@ export function parseDinnerVoice(text: string, plan: Plan): Step | null {
   return best;
 }
 
-export type DishPic = 'pot' | 'stuffing' | 'pig' | 'potato' | 'sprout' | 'gravy' | 'meat' | 'pudding';
+export type DishPic = 'pot' | 'stuffing' | 'pig' | 'potato' | 'sprout' | 'gravy' | 'fat' | 'meat' | 'pudding';
 
 const PICS: [RegExp, DishPic][] = [
   [/boil/, 'pot'],
+  [/\b(fat|oil|lard)\b/, 'fat'],
   [/stuffing/, 'stuffing'],
   [/pigs|sausage|chipolata/, 'pig'],
   [/potato|roastie|parsnip/, 'potato'],

@@ -62,6 +62,13 @@
     <path d="M50 92Q14 86 20 46Q34 56 38 90ZM50 92Q86 86 80 46Q66 56 62 90Z" fill="#a3d160" stroke="#3f6d1d" stroke-width="2.2" stroke-linejoin="round" />
     <path d="M24 56q8 14 11 30M76 56q-8 14-11 30M50 33v10" fill="none" stroke="#e0f2b8" stroke-width="2.5" stroke-linecap="round" />
     {@render face(50, 59, 1.1)}{@render hat(50, 31, -8)}
+  {:else if pic === 'fat'}
+    <path d="M34 30q-5-6 0-12M50 26q-5-6 0-12M66 30q-5-6 0-12" fill="none" stroke="#b9a596" stroke-width="3.5" stroke-linecap="round" />
+    <path d="M14 48H4v10h12M86 48h10v10H84" fill="none" stroke="#59656d" stroke-width="5" stroke-linejoin="round" />
+    <path d="M10 44H90L82 84Q81 88 76 88H24Q19 88 18 84Z" fill="#8b9aa3" stroke="#59656d" stroke-width="2.5" stroke-linejoin="round" />
+    <ellipse cx="50" cy="45" rx="40" ry="10" fill="#f6c445" stroke="#59656d" stroke-width="2.5" />
+    <path d="M24 43q8-4 16-3" fill="none" stroke="#fdeaa8" stroke-width="3.5" stroke-linecap="round" /><circle cx="62" cy="47" r="3" fill="#fdeaa8" /><circle cx="72" cy="43" r="2" fill="#fdeaa8" />
+    {@render face(50, 68, 1.05)}
   {:else if pic === 'gravy'}
     <path d="M78 46Q98 42 93 60Q89 72 74 70" fill="none" stroke="#a9b7bf" stroke-width="7" stroke-linecap="round" />
     <path d="M6 36Q20 38 24 44H80Q82 78 54 80H46Q22 78 20 56Q16 46 6 36Z" fill="#fff" stroke="#8fa0a9" stroke-width="2.5" stroke-linejoin="round" />

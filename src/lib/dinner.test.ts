@@ -70,19 +70,20 @@ describe('the real dishes', () => {
   it('run in this order, counting back from eating', () => {
     const p = makePlan(s, T);
     expect(p.steps.map((x) => `${(x.at - p.ready!) / MIN} ${x.key}`)).toEqual([
-      '-85 parboil:in', '-70 pork:in', '-65 parboil:out', '-60 potatoes:in', '-45 sausagemeat:in', '-40 stuffing:in', '-40 pigs:in',
+      '-85 parboil:in', '-70 fat:in', '-70 pork:in', '-65 parboil:out', '-60 potatoes:in', '-45 sausagemeat:in', '-40 stuffing:in', '-40 pigs:in',
       '-20 sprouts:in', '-10 pork:out', '-7 pigs:out', '-5 sausagemeat:out', '-5 stuffing:out', '-5 sprouts:out', '-5 gravy:in',
       '0 potatoes:out', '0 gravy:out'
     ]);
     expect(p.steps.every((x) => !x.clash.length)).toBe(true);
   });
   it('say where, and both temperatures', () => {
-    expect(stepTitle(makePlan(s, T).steps[1])).toBe('Put in oven 2: Pulled pork, 200°C (180°C fan)');
+    expect(stepTitle(makePlan(s, T).steps[2])).toBe('Put in oven 2: Pulled pork, 200°C (180°C fan)');
     expect(DEFAULT_DISHES.filter((d) => d.where === 'Hob').map((d) => d.id)).toEqual(['parboil', 'sprouts', 'gravy']);
   });
   it.each([
     ['the potatoes are on', 'parboil:in'],
     ['the potatoes are in', 'potatoes:in'],
+    ['the duck fat is in', 'fat:in'],
     ['sprouts are on the hob', 'sprouts:in'],
     ['the pigs in blankets are in', 'pigs:in']
   ])('hears “%s”', (said, key) => expect(parseDinnerVoice(said, makePlan(s, T))?.key).toBe(key));
@@ -132,7 +133,7 @@ describe('parseDinnerVoice', () => {
 });
 
 it('picks a drawing for each dish', () => {
-  expect(DEFAULT_DISHES.map((d) => dishPic(d.name))).toEqual(['pot', 'meat', 'potato', 'stuffing', 'stuffing', 'pig', 'sprout', 'gravy']);
+  expect(DEFAULT_DISHES.map((d) => dishPic(d.name))).toEqual(['pot', 'fat', 'meat', 'potato', 'stuffing', 'stuffing', 'pig', 'sprout', 'gravy']);
   expect(dishPic('Trifle')).toBe('pudding');
 });
 

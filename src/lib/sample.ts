@@ -92,6 +92,13 @@ export class SampleSource implements DataSource {
     this.plan = weeks;
   }
 
+  /** Without Google the dinner timer is only kept on this screen, by dinner.svelte.ts. */
+  async dinner() {
+    return [];
+  }
+
+  async saveDinner() {}
+
   async list(kind: ListKind) {
     return structuredClone(this.lists[kind]);
   }

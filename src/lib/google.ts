@@ -44,6 +44,8 @@ export const LIST_NAMES: Record<ListKind, string> = { shop: 'Shopping', jobs: 'J
 
 /** The Google Tasks list that holds the running plan (see runs.ts); created when a plan is saved. */
 const RUNS_LIST = 'Running plan';
+/** The Google Tasks list that shares the Christmas dinner timer between screens, as one task (see dinner.ts). */
+const DINNER_LIST = 'Christmas dinner timer';
 
 let gisLoaded: Promise<void> | null = null;
 function loadGis(): Promise<void> {
@@ -194,6 +196,8 @@ export class GoogleSource implements DataSource {
   readonly kind = 'google' as const;
   private listIds: Partial<Record<ListKind, string>> = {};
   private runsList: string | undefined;
+  private dinnerList: string | undefined;
+  private dinnerTask: string | undefined;
 
   constructor(private token: string) {}
 
@@ -295,7 +299,7 @@ export class GoogleSource implements DataSource {
     return (this.listIds[kind] ??= (await this.findList(LIST_NAMES[kind])) ?? (await this.createList(LIST_NAMES[kind])));
   }
 
-  private async runTasks(list: string) {
+  private async allTasks(list: string) {
     const r = await this.api<{ items?: { id: string; title: string; notes?: string; updated: string }[] }>(
       `https://tasks.googleapis.com/tasks/v1/lists/${list}/tasks?showCompleted=true&showHidden=true&maxResults=100`
     );
@@ -307,7 +311,7 @@ export class GoogleSource implements DataSource {
     if (!this.runsList) return [];
     const weeks = new Map<string, RunWeek>();
     // Oldest first, so if a save was cut short and left a week twice, the newer one is shown.
-    for (const t of (await this.runTasks(this.runsList)).sort((a, b) => a.updated.localeCompare(b.updated))) {
+    for (const t of (await this.allTasks(this.runsList)).sort((a, b) => a.updated.localeCompare(b.updated))) {
       try {
         for (const w of parsePlan(`${t.title}\n${t.notes ?? ''}`)) weeks.set(w.start, w);
       } catch {
@@ -322,10 +326,27 @@ export class GoogleSource implements DataSource {
     if (!this.runsList && !weeks.length) return;
     const list = (this.runsList ??= await this.createList(RUNS_LIST));
     const url = `https://tasks.googleapis.com/tasks/v1/lists/${list}/tasks`;
-    const old = await this.runTasks(list);
+    const old = await this.allTasks(list);
     // Add the new weeks before removing the old ones, so a dropped connection never loses the plan. One at a time: Google limits bursts.
     for (const w of weeks) await this.api(url, { method: 'POST', body: JSON.stringify(weekToTask(w)) });
     for (const t of old) await this.api(`${url}/${t.id}`, { method: 'DELETE' });
+  }
+
+  async dinner(): Promise<string[]> {
+    this.dinnerList ??= await this.findList(DINNER_LIST);
+    if (!this.dinnerList) return [];
+    // By id, so that if two screens each made a task at the same moment, both go on to save to the same one.
+    const tasks = (await this.allTasks(this.dinnerList)).filter((t) => t.notes).sort((a, b) => a.id.localeCompare(b.id));
+    this.dinnerTask = tasks[0]?.id;
+    return tasks.map((t) => t.notes!);
+  }
+
+  async saveDinner(text: string) {
+    const list = (this.dinnerList ??= await this.createList(DINNER_LIST));
+    const url = `https://tasks.googleapis.com/tasks/v1/lists/${list}/tasks`;
+    const body = JSON.stringify({ title: 'Used by Blackwood Hub, please leave', notes: text });
+    if (this.dinnerTask) await this.api(`${url}/${this.dinnerTask}`, { method: 'PATCH', body });
+    else this.dinnerTask = (await this.api<{ id: string }>(url, { method: 'POST', body })).id;
   }
 
   async list(kind: ListKind): Promise<ListItem[]> {

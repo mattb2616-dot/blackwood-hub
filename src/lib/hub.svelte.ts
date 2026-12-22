@@ -118,6 +118,12 @@ class Hub {
     return true;
   }
 
+  /** Talks to the current source with a fresh token. Errors are the caller's to handle. */
+  async withSource<T>(use: (source: DataSource) => Promise<T>): Promise<T> {
+    await this.freshToken();
+    return use(this.source);
+  }
+
   async refresh(retried = false): Promise<void> {
     if (this.status === 'expired') return;
     this.status = 'loading';

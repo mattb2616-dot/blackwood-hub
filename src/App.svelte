@@ -80,6 +80,7 @@
     main.phone { max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     main.phone > div { grid-column: 1 / -1; }
     main.phone > .half { grid-column: auto; }
+    main.phone > .headwrap > :global(.head) { flex: 1 0 100%; }
     main.phone .stack > :global(.tile:last-child) { flex: 1 0 auto; }
   }
   main.wall { height: 100dvh; padding: 14px; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: minmax(82px, auto) repeat(3, minmax(0, 1fr)); }

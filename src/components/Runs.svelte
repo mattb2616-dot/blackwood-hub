@@ -11,7 +11,7 @@
 </script>
 
 <section class="tile">
-  <h2>Runs this week <small>{week ? [week.label, week.target].filter(Boolean).join(' · ') : ''}</small></h2>
+  <h2>Matt’s runs this week <small>{week ? [week.label, week.target].filter(Boolean).join(' · ') : ''}</small></h2>
   {#if week}
     <ul>
       {#each days as d (d.date)}

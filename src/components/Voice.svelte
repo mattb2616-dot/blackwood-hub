@@ -1,5 +1,6 @@
 <script lang="ts">
   import { hub } from '../lib/hub.svelte';
+  import { dinner } from '../lib/dinner.svelte';
   import { parseVoice } from '../lib/voice';
   let { inline = false }: { inline?: boolean } = $props();
 
@@ -19,8 +20,10 @@
       const r = e.results[e.results.length - 1];
       heard = r[0].transcript;
       if (r.isFinal) {
-        const cmd = parseVoice(heard);
-        if (cmd) {
+        const oven = dinner.voice(heard);
+        const cmd = oven ? null : parseVoice(heard);
+        if (oven) heard = oven;
+        else if (cmd) {
           hub.add(cmd.list, cmd.title);
           heard = `Added “${cmd.title}” to ${cmd.list === 'shop' ? 'Shopping' : 'To-dos'}`;
         } else heard = 'Try “add milk to the shopping list”';

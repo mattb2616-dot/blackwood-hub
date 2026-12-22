@@ -14,6 +14,10 @@
   import Runs from './components/Runs.svelte';
   import Weather from './components/Weather.svelte';
   import { weather } from './lib/weather.svelte';
+  import { dinner } from './lib/dinner.svelte';
+  import Dinner from './components/Dinner.svelte';
+  import DinnerAlert from './components/DinnerAlert.svelte';
+  import DinnerTile from './components/DinnerTile.svelte';
   import AddEvent from './components/AddEvent.svelte';
   import { todoist } from './lib/todoist.svelte';
 
@@ -34,11 +38,15 @@
   onMount(() => {
     hub.start();
     weather.start();
+    dinner.start();
   });
 </script>
 
 <svelte:window bind:innerWidth={width} bind:innerHeight={height} />
 
+{#if dinner.open}
+<Dinner />
+{:else}
 {#if !wall}
   <header>
     <h1>Blackwood Hub</h1>
@@ -52,8 +60,10 @@
   <div style:grid-area={wall ? "head" : null} class="headwrap">
     <Clock />
     <Weather onsetup={() => (settingsOpen = true)} />
+    {#if wall && dinner.inSeason}<DinnerTile compact />{/if}
     {#if wall}<Voice inline /><button class="gear" onclick={() => (settingsOpen = true)} aria-label="Settings">⚙</button>{/if}
   </div>
+  {#if dinner.inSeason && !wall}<div><DinnerTile /></div>{/if}
   <div style:grid-area={wall ? "today" : null}><Today /></div>
   <div style:grid-area={wall ? "jobs" : null} class="stack half"><List kind="jobs" />{#if todoist.on && !narrow}<MyTasks />{/if}</div>
   <div style:grid-area={wall ? "shop" : null} class="half"><List kind="shop" /></div>
@@ -68,9 +78,12 @@
   <p class="sample">Showing sample data. {#if hub.canConnect}<button onclick={() => hub.connect()}>Connect Google</button>{/if}</p>
 {/if}
 
-{#if !wall}<Voice />{/if}
+{/if}
+
+{#if !wall || dinner.open}<Voice />{/if}
 <Settings bind:open={settingsOpen} />
 <AddEvent />
+<DinnerAlert />
 
 <style>
   header { background: var(--acc); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: max(12px, env(safe-area-inset-top)) 16px 12px; position: sticky; top: 0; z-index: 5; }

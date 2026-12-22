@@ -36,6 +36,7 @@ export default defineConfig({
         // Never cache Google API calls: the app shows its own "last updated" state instead.
         navigateFallback: 'index.html',
         runtimeCaching: [],
+        importScripts: ['dinner-sw.js'],
         // Phones never use the old-browser files, so don't download them.
         globIgnores: ['**/*legacy*', 'fridge.html']
       }

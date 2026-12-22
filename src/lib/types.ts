@@ -55,4 +55,7 @@ export interface DataSource {
   runs(): Promise<RunWeek[]>;
   /** Replaces the whole running plan. No weeks removes it. */
   saveRuns(weeks: RunWeek[]): Promise<void>;
+  /** Saved copies of the Christmas dinner timer, normally one (see dinner.ts). */
+  dinner(): Promise<string[]>;
+  saveDinner(text: string): Promise<void>;
 }

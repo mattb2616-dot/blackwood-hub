@@ -6,6 +6,8 @@
   --tile: light-dark(#f4f2ee, #1c1f24);
   --line: light-dark(#e2ded6, #2c3037);
   --acc: #ff5a3c;
+  /* Deeper, for white text on large areas. */
+  --acc-deep: #b3261e;
 }
 * { box-sizing: border-box; min-width: 0; }
 html, body { margin: 0; height: 100%; }

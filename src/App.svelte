@@ -51,8 +51,8 @@
     {#if wall}<Voice inline /><button class="gear" onclick={() => (settingsOpen = true)} aria-label="Settings">⚙</button>{/if}
   </div>
   <div style:grid-area={wall ? "today" : null}><Today /></div>
-  <div style:grid-area={wall ? "shop" : null}><List kind="shop" /></div>
-  <div style:grid-area={wall ? "jobs" : null} class="stack"><List kind="jobs" />{#if todoist.on}<MyTasks />{/if}</div>
+  <div style:grid-area={wall ? "shop" : null} class="half"><List kind="shop" /></div>
+  <div style:grid-area={wall ? "jobs" : null} class="stack half"><List kind="jobs" />{#if todoist.on}<MyTasks />{/if}</div>
   <div style:grid-area={wall ? "week" : null}><Week /></div>
   <div style:grid-area={wall ? "heat" : null}><Heating /></div>
   <div style:grid-area={wall ? "music" : null}><Music /></div>
@@ -75,6 +75,14 @@
   main > div { display: flex; flex-direction: column; min-height: 0; }
   main > div > :global(.tile) { flex: 1; }
   main.phone { grid-template-columns: minmax(0, 1fr); max-width: 560px; margin: 0 auto; padding: 14px 14px 110px; }
+  /* Tall screens wider than a phone, such as the fridge: fill the width, with Shopping and Jobs side by side. */
+  @media (min-width: 600px) {
+    main.phone { max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    main.phone > div { grid-column: 1 / -1; }
+    main.phone > .half { grid-column: auto; }
+    main.phone > .headwrap > :global(.head) { flex: 1 0 100%; }
+    main.phone .stack > :global(.tile:last-child) { flex: 1 0 auto; }
+  }
   main.wall { height: 100dvh; padding: 14px; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: minmax(82px, auto) repeat(3, minmax(0, 1fr)); }
   .stack { gap: 12px; }
   main.phone .stack > :global(.tile) { flex: none; }

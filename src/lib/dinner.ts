@@ -231,3 +231,21 @@ export function stepDetail(s: Step): string {
   if (s.kind === 'in') return [`For ${duration(s.dish.mins * MIN)}.`, s.dish.note].filter(Boolean).join(' ');
   return s.dish.after ?? (s.dish.where === 'Hob' ? '' : 'Check it’s cooked through.');
 }
+
+/** "12:34", or "1:02:03" from an hour up. Counts whole seconds, reaching 00:00 at the moment itself. */
+export function countdown(ms: number): string {
+  const t = Math.max(0, Math.ceil(ms / 1000));
+  const p = (n: number) => String(n).padStart(2, '0');
+  const h = Math.floor(t / 3600);
+  return `${h ? `${h}:` : ''}${p(Math.floor(t / 60) % 60)}:${p(t % 60)}`;
+}
+
+/** What the phones should be told, and when: the steps this app would alert for if nothing more were marked. */
+export function reminders(plan: Plan): { tag: string; at: number; title: string; body: string }[] {
+  return dueSteps(plan, Infinity).map((s) => ({ tag: s.key, at: s.at, title: stepTitle(s), body: stepDetail(s) }));
+}
+
+/** When the state last changed, so that an out-of-date screen can't replace a newer plan. */
+export function revision(s: DinnerState): number {
+  return Math.max(s.dishes.at, ...Object.keys(s.marks).map((k) => s.marks[k].at));
+}

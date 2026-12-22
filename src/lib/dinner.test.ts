@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_DISHES, dishPic, dueSteps, duration, makePlan, mergeStates, newState, parseDinnerVoice, readState, stateText, stepTitle, type DinnerState, type Dish } from './dinner';
+import { countdown, reminders, revision, DEFAULT_DISHES, dishPic, dueSteps, duration, makePlan, mergeStates, newState, parseDinnerVoice, readState, stateText, stepTitle, type DinnerState, type Dish } from './dinner';
 
 const MIN = 60_000;
 const T = new Date(2026, 11, 25, 9, 0).getTime();
@@ -135,6 +135,26 @@ describe('parseDinnerVoice', () => {
 it('picks a drawing for each dish', () => {
   expect(DEFAULT_DISHES.map((d) => dishPic(d.name))).toEqual(['pot', 'fat', 'meat', 'potato', 'stuffing', 'stuffing', 'pig', 'sprout', 'gravy']);
   expect(dishPic('Trifle')).toBe('pudding');
+});
+
+it('counts down like a stopclock', () => {
+  expect([754_000, 753_001, 0, -5000, 3_723_000].map(countdown)).toEqual(['12:34', '12:34', '00:00', '00:00', '1:02:03']);
+});
+
+describe('phone reminders', () => {
+  const tags = (s: DinnerState) => reminders(makePlan(s, T)).map((r) => r.tag);
+  it('are what the app would alert for', () => {
+    expect(tags(state())).toEqual([]);
+    expect(tags(state({ 't:in': T }))).toEqual(['p:in', 't:out', 's:in']);
+    expect(tags(state({ 't:in': T, 'p:in': T }))).toEqual(['p:out', 't:out', 's:in']);
+    expect(reminders(makePlan(state({ 't:in': T }), T))[0]).toMatchObject({ at: T + 170 * MIN, title: 'Put in oven 1: Roast potatoes, 200°C (180°C fan)' });
+  });
+  it('carry the time of the latest change', () => {
+    const s = state({ 't:in': T });
+    s.marks['t:in'].at = 99;
+    expect(revision(s)).toBe(99);
+    expect(revision(newState())).toBe(0);
+  });
 });
 
 it('says how long', () => {

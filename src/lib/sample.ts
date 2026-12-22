@@ -99,6 +99,10 @@ export class SampleSource implements DataSource {
 
   async saveDinner() {}
 
+  async dinnerHome() {
+    return null;
+  }
+
   async list(kind: ListKind) {
     return structuredClone(this.lists[kind]);
   }

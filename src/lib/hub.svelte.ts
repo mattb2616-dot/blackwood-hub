@@ -13,6 +13,7 @@ import {
   startLongSignIn
 } from './google';
 import { SampleSource } from './sample';
+import { parsePlan, type RunWeek } from './runs';
 import type { CalEvent, DataSource, ListItem, ListKind, NewEvent, Person } from './types';
 
 export type Layout = 'planner' | 'kitchen' | 'calm';
@@ -46,6 +47,8 @@ class Hub {
   rawPeople = $state<Person[]>([]);
   events = $state<CalEvent[]>([]);
   lists = $state<Record<ListKind, ListItem[]>>({ shop: [], jobs: [] });
+  /** The running plan; empty when there isn't one. */
+  runs = $state<RunWeek[]>([]);
   status = $state<'idle' | 'loading' | 'error' | 'expired'>('idle');
   message = $state('');
   updated = $state<Date | null>(null);
@@ -123,13 +126,16 @@ class Hub {
       const people = await this.source.people();
       this.rawPeople = people;
       const from = startOfDay(new Date());
-      const [events, shop, jobs] = await Promise.all([
+      const [events, shop, jobs, runs] = await Promise.all([
         this.source.events(from, addDays(from, 7), this.people),
         this.source.list('shop'),
-        this.source.list('jobs')
+        this.source.list('jobs'),
+        // The plan is an extra: if it can't be read, keep the last one and show everything else.
+        this.source.runs().catch(() => this.runs)
       ]);
       this.events = events;
       this.lists = { shop, jobs };
+      this.runs = runs;
       this.updated = new Date();
       this.status = 'idle';
       this.message = '';
@@ -247,6 +253,23 @@ class Hub {
       this.events = [...this.events, ev];
       this.settings.addTo = e.calendarId;
       this.saveSettings();
+      return '';
+    } catch (err) {
+      if (err instanceof AuthExpired) {
+        this.fail(err);
+        return 'Google sign-in has expired. Reconnect and try again.';
+      }
+      return err instanceof Error ? err.message : String(err);
+    }
+  }
+
+  /** Saves a pasted running plan for every signed-in screen, or removes it when empty. Returns an error message, or ''. */
+  async saveRuns(text: string): Promise<string> {
+    try {
+      const weeks = parsePlan(text);
+      await this.freshToken();
+      await this.source.saveRuns(weeks);
+      this.runs = weeks;
       return '';
     } catch (err) {
       if (err instanceof AuthExpired) {

@@ -1,5 +1,6 @@
 import { randomId } from './id';
 import { googleEventTimes, localDate, newEventTimes } from './dates';
+import { parsePlan, weekToTask, type RunWeek } from './runs';
 import type { CalEvent, DataSource, ListItem, ListKind, NewEvent, Person } from './types';
 
 /* Minimal typing for Google Identity Services, loaded from accounts.google.com. */
@@ -40,6 +41,9 @@ const DEVICE_KEY = 'bh-google-key';
 const STATE_KEY = 'bh-google-state';
 /** Names of the Google Tasks lists the app uses; created on first use. */
 export const LIST_NAMES: Record<ListKind, string> = { shop: 'Shopping', jobs: 'Jobs' };
+
+/** The Google Tasks list that holds the running plan (see runs.ts); created when a plan is saved. */
+const RUNS_LIST = 'Running plan';
 
 let gisLoaded: Promise<void> | null = null;
 function loadGis(): Promise<void> {
@@ -189,6 +193,7 @@ export class NotAllowed extends Error {}
 export class GoogleSource implements DataSource {
   readonly kind = 'google' as const;
   private listIds: Partial<Record<ListKind, string>> = {};
+  private runsList: string | undefined;
 
   constructor(private token: string) {}
 
@@ -273,16 +278,54 @@ export class GoogleSource implements DataSource {
     return { id: `${e.calendarId}/${r.id}`, title: r.summary ?? e.title, allDay: e.allDay, start, end, personId: e.calendarId };
   }
 
-  private async listId(kind: ListKind): Promise<string> {
-    if (this.listIds[kind]) return this.listIds[kind]!;
+  private async findList(title: string): Promise<string | undefined> {
     const r = await this.api<{ items?: { id: string; title: string }[] }>('https://tasks.googleapis.com/tasks/v1/users/@me/lists?maxResults=100');
-    let found = r.items?.find((l) => l.title.toLowerCase() === LIST_NAMES[kind].toLowerCase());
-    found ??= await this.api<{ id: string; title: string }>('https://tasks.googleapis.com/tasks/v1/users/@me/lists', {
+    return r.items?.find((l) => l.title.toLowerCase() === title.toLowerCase())?.id;
+  }
+
+  private async createList(title: string): Promise<string> {
+    const l = await this.api<{ id: string }>('https://tasks.googleapis.com/tasks/v1/users/@me/lists', {
       method: 'POST',
-      body: JSON.stringify({ title: LIST_NAMES[kind] })
+      body: JSON.stringify({ title })
     });
-    this.listIds[kind] = found.id;
-    return found.id;
+    return l.id;
+  }
+
+  private async listId(kind: ListKind): Promise<string> {
+    return (this.listIds[kind] ??= (await this.findList(LIST_NAMES[kind])) ?? (await this.createList(LIST_NAMES[kind])));
+  }
+
+  private async runTasks(list: string) {
+    const r = await this.api<{ items?: { id: string; title: string; notes?: string; updated: string }[] }>(
+      `https://tasks.googleapis.com/tasks/v1/lists/${list}/tasks?showCompleted=true&showHidden=true&maxResults=100`
+    );
+    return r.items ?? [];
+  }
+
+  async runs(): Promise<RunWeek[]> {
+    this.runsList ??= await this.findList(RUNS_LIST);
+    if (!this.runsList) return [];
+    const weeks = new Map<string, RunWeek>();
+    // Oldest first, so if a save was cut short and left a week twice, the newer one is shown.
+    for (const t of (await this.runTasks(this.runsList)).sort((a, b) => a.updated.localeCompare(b.updated))) {
+      try {
+        for (const w of parsePlan(`${t.title}\n${t.notes ?? ''}`)) weeks.set(w.start, w);
+      } catch {
+        /* something else typed into this list: not part of the plan */
+      }
+    }
+    return [...weeks.values()].sort((a, b) => a.start.localeCompare(b.start));
+  }
+
+  async saveRuns(weeks: RunWeek[]) {
+    this.runsList ??= await this.findList(RUNS_LIST);
+    if (!this.runsList && !weeks.length) return;
+    const list = (this.runsList ??= await this.createList(RUNS_LIST));
+    const url = `https://tasks.googleapis.com/tasks/v1/lists/${list}/tasks`;
+    const old = await this.runTasks(list);
+    // Add the new weeks before removing the old ones, so a dropped connection never loses the plan. One at a time: Google limits bursts.
+    for (const w of weeks) await this.api(url, { method: 'POST', body: JSON.stringify(weekToTask(w)) });
+    for (const t of old) await this.api(`${url}/${t.id}`, { method: 'DELETE' });
   }
 
   async list(kind: ListKind): Promise<ListItem[]> {

@@ -7,6 +7,22 @@
   let postcode = $state(weather.place?.postcode ?? '');
   let tdToken = $state(todoist.saved?.token ?? '');
   let tdFilter = $state(todoist.saved?.filter ?? DEFAULT_FILTER);
+  let plan = $state('');
+  let planNote = $state('');
+  let planBusy = $state(false);
+  async function openPlan(input: HTMLInputElement) {
+    const file = input.files?.[0];
+    if (file) plan = await file.text();
+    input.value = ''; // so that choosing the same file again works
+  }
+  async function savePlan(text: string) {
+    planBusy = true;
+    planNote = 'Saving…';
+    const error = await hub.saveRuns(text);
+    planNote = error || (text ? 'Saved. Every screen signed in to this Google account will show it.' : 'Removed.');
+    if (!error) plan = '';
+    planBusy = false;
+  }
   let { open = $bindable(false) }: { open: boolean } = $props();
   let dlg: HTMLDialogElement;
   $effect(() => {
@@ -63,6 +79,19 @@
   </div>
   {#if todoist.error}<p class="note" role="status">{todoist.error}</p>{/if}
 
+  <h4>Running plan</h4>
+  <p>
+    {hub.runs.length ? `${hub.runs.length} week${hub.runs.length === 1 ? '' : 's'} saved.` : 'Shows this week’s planned runs.'}
+    Choose the plan file or paste its text. It’s kept in the family Google account, in a Google Tasks list called “Running plan”.
+  </p>
+  <label class="field">Plan file <input type="file" accept=".txt,text/plain" onchange={(e) => openPlan(e.currentTarget)} /></label>
+  <label class="field">Plan text <textarea rows="4" bind:value={plan} placeholder="2027-03-01 | Week 1 | 20 mi&#10;Mon | Easy | 5 mi easy"></textarea></label>
+  <div class="row">
+    <button class="rbtn on" disabled={planBusy || !plan.trim()} onclick={() => savePlan(plan)}>{hub.runs.length ? 'Replace plan' : 'Save plan'}</button>
+    {#if hub.runs.length}<button class="rbtn" disabled={planBusy} onclick={() => savePlan('')}>Remove plan</button>{/if}
+  </div>
+  {#if planNote}<p class="note" role="status">{planNote}</p>{/if}
+
   <h4>Weather</h4>
   <p>
     {#if weather.place}Forecast for {weather.place.name} ({weather.place.postcode}){weather.forecast ? `, from the ${weather.forecast.source}` : ''}.
@@ -100,7 +129,7 @@
   h4 { margin: 18px 0 8px; font-size: 15px; color: var(--soft); font-weight: 600; }
   p { margin: 0 0 10px; font-size: 15px; }
   .field { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--soft); margin-bottom: 8px; }
-  .field input { font-size: 16px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  .field input, .field textarea { font: inherit; font-size: 16px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
   .note { margin-top: 8px; color: var(--soft); }
   .person { display: flex; gap: 10px; align-items: center; margin: 6px 0; }
   .person input[type='text'] { flex: 1; font-size: 16px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }

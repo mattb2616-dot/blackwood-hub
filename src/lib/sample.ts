@@ -1,5 +1,6 @@
 import { randomId } from './id';
 import { addDays, newEventTimes, startOfDay } from './dates';
+import type { RunWeek } from './runs';
 import type { CalEvent, DataSource, ListItem, ListKind, NewEvent, Person } from './types';
 
 const KEY = 'bh-sample-lists';
@@ -58,6 +59,8 @@ export class SampleSource implements DataSource {
   private lists = read();
   /** Events added on this screen; kept until the page reloads. */
   private added: CalEvent[] = [];
+  /** A running plan added without Google; also kept only until the page reloads. */
+  private plan: RunWeek[] = [];
 
   async people() {
     return structuredClone(PEOPLE);
@@ -79,6 +82,14 @@ export class SampleSource implements DataSource {
       start.setHours(h, m);
       return { id: `e${i}`, title, personId, allDay: false, start, end: new Date(start.getTime() + 3_600_000) };
     })];
+  }
+
+  async runs() {
+    return this.plan;
+  }
+
+  async saveRuns(weeks: RunWeek[]) {
+    this.plan = weeks;
   }
 
   async list(kind: ListKind) {

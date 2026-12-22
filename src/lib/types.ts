@@ -1,3 +1,5 @@
+import type { RunWeek } from './runs';
+
 export type ListKind = 'shop' | 'jobs';
 
 export interface Person {
@@ -49,4 +51,8 @@ export interface DataSource {
   setDone(kind: ListKind, item: ListItem, done: boolean): Promise<void>;
   rename(kind: ListKind, item: ListItem, title: string): Promise<void>;
   remove(kind: ListKind, item: ListItem): Promise<void>;
+  /** The running plan, or no weeks if there isn't one. */
+  runs(): Promise<RunWeek[]>;
+  /** Replaces the whole running plan. No weeks removes it. */
+  saveRuns(weeks: RunWeek[]): Promise<void>;
 }

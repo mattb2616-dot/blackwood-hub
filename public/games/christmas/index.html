@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">
 <title>Christmas adding and letters</title>
-<meta name="claude:search" content="A Christmas learning game for children of about five, with two activities. In one, the child taps decorations to count two small groups and picks the total. In the other, they trace lowercase letters with a finger, UK school style. Each success hangs a decoration on a tree. Snowy evening scene with a reindeer, spoken prompts, and a cartoon Santa who says well done. First sums, letter formation, handwriting practice.">
+<meta name="claude:search" content="A Christmas learning game for children of about five, with two activities. In one, the child taps decorations to count two small groups and picks the total. In the other, they trace lowercase letters with a finger, UK school style. Each success hangs a decoration on a tree. Snowy evening scene with a reindeer, spoken prompts, and a man's face in a Santa hat that says well done. First sums, letter formation, handwriting practice.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Mountains+of+Christmas:wght@700&display=swap">
 <style>
@@ -129,11 +129,7 @@ p{margin:0;text-align:center;font-weight:400}
 <div class="tools"><button id="demo">Show me</button><button id="pick">Letters</button><button id="skip">Next</button></div></section>
 <section id="end" hidden><h2>You did it!</h2><p>Your tree is finished. Happy Christmas!</p><div class="lv"><button class="big" id="again">Play again</button></div></section>
 <div id="well" hidden>
-<svg id="face" viewBox="-10 -95 335 515" aria-hidden="true"><circle cx="34" cy="176" r="22" fill="#eab08a"/><circle cx="260" cy="176" r="22" fill="#dc9c75"/><path d="M34 60h226v130c0 70-50 118-113 118S34 260 34 190z" fill="#f6c6a3"/><path d="M186 60h74v130c0 70-50 118-113 118 60-50 62-140 43-228z" fill="#eab08a"/>
-<path d="M24 166c26 6 40 30 50 52 40 22 106 22 146 0 10-22 24-46 50-52 12 34 6 60-4 76 8 26-4 48-18 58 0 26-18 44-36 48-10 30-40 52-65 62-25-10-55-32-65-62-18-4-36-22-36-48-14-10-26-32-18-58-10-16-16-42-4-76z" fill="#fff" stroke="#c9dbe3" stroke-width="5"/><path d="M270 166c12 34 6 60-4 76 8 26-4 48-18 58 0 26-18 44-36 48-10 30-40 52-65 62 50-60 82-130 73-192 10-22 24-46 50-52z" fill="#dbe8ee"/>
-<path d="M112 250q35 44 70 0-35 10-70 0z" fill="#8f1a28"/><path d="M147 218c-20-18-50-14-64 2-10 12-24 14-34 8 10 30 72 40 98 10 26 30 88 20 98-10-10 6-24 4-34-8-14-16-44-20-64-2z" fill="#fff" stroke="#dbe8ee" stroke-width="3"/>
-<ellipse cx="147" cy="194" rx="25" ry="20" fill="#e58a72"/><ellipse cx="139" cy="187" rx="8" ry="5" fill="#f8b8a4"/><circle cx="74" cy="196" r="17" fill="#ee9d86"/><circle cx="220" cy="196" r="17" fill="#df8a72"/>
-<ellipse cx="103" cy="154" rx="10" ry="13" fill="#24130a"/><ellipse cx="191" cy="154" rx="10" ry="13" fill="#24130a"/><circle cx="107" cy="149" r="4" fill="#fff"/><circle cx="195" cy="149" r="4" fill="#fff"/><path d="M80 126q20-18 42-4M172 122q22-14 42 4" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/>
+<svg id="face" viewBox="-10 -95 335 515" aria-hidden="true"><image id="photo" xlink:href="face.png" width="295" height="410"/>
 <path d="M22 72C20-30 80-88 150-86c80 2 135 60 158 140q-8 14-24 8l-8 12z" fill="#d62839"/><path d="M150-86c80 2 135 60 158 140q-8 14-24 8l-8 12h-34c4-70-30-134-92-160z" fill="#a51527"/><circle cx="300" cy="60" r="21" fill="#fff"/><path d="M285 74a21 21 0 0 0 36-14 26 26 0 0 1-36 14z" fill="#cfdfe6"/><path d="M14 74Q148 34 280 74" fill="none" stroke="#cfdfe6" stroke-width="42" stroke-linecap="round"/><path d="M14 70Q148 30 280 70" fill="none" stroke="#fff" stroke-width="38" stroke-linecap="round"/></svg>
 <div id="bub">Well done!<span id="eq"></span></div></div>
 </div></main>
@@ -267,6 +263,7 @@ $('play').addEventListener('click',e=>{if(lock)return;wake();
  if(n&&!n.disabled)+n.dataset.n===q.a+q.b?right(n):wrong(n)});
 Array.from(document.querySelectorAll('[data-l]')).forEach(b=>{const n=+b.dataset.l,s=n>5?15:26;b.firstChild.innerHTML=Array.from({length:n},(_,i)=>use(ITEMS[i%6],75+(i-(n-1)/2)*s,15,s-1)).join('');b.onclick=()=>begin(n)});
 $('again').onclick=()=>game==='sum'?begin(level):letters();
+$('photo').addEventListener('error',()=>{$('face').style.display='none'});new Image().src='face.png';
 $('home').onclick=()=>{run++;hush();won=0;hang();show('start')};
 $('sound').onclick=()=>{sound=!sound;$('sound').setAttribute('aria-pressed',sound);if(!sound)hush();try{localStorage.setItem('xmas-sound',sound?'on':'off')}catch(e){}};
 $('sound').setAttribute('aria-pressed',sound);

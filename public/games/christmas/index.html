@@ -85,6 +85,8 @@ p{margin:0;text-align:center;font-weight:400}
 #app{flex-direction:row}#scene,.wr #scene{flex:42 1 0px}#board,.wr #board{flex:58 1 0px;background:none}
 #board>section,.wr #board>section,#well{top:12px;bottom:12px;left:8px;right:72px;max-height:640px;max-width:640px;margin:auto;background:var(--snow);border-radius:28px;padding:12px}
 }
+/* Tall screens. A fridge's browser counts the space behind its own toolbars as page (about 750 by 1333, with only 1150 showing), so stop well short of the bottom. */
+@media(orientation:portrait) and (min-width:600px){body{background:var(--snow)}#app,#sky{max-height:144vw}}
 @media(max-height:430px){#board>section,.wr #board>section{padding:6px}#start p{display:none}.big{padding:8px}#labc span{font-size:22px}.g{flex-direction:row;align-items:stretch}.num{width:34px;align-self:center}#ask{display:none}.ans{margin-top:6px}h1,h2{font-size:34px;margin-bottom:4px}
 #grid button{width:calc(11.11% - 8px);height:calc(33.33% - 8px)}.tools button{min-height:44px}.back{margin-top:0;padding:2px}}
 @media(prefers-reduced-motion:reduce){*,.fly #sleigh{animation:none!important;transition:none!important}.fl{display:none}.fly #sleigh{transform:translateX(20vw)}}
@@ -181,7 +183,7 @@ const mark=e=>{e.classList.add('on');e.lastChild.textContent=++count;note(scale[
 const ask=(t,spoken)=>{$('ask').textContent=t;say(spoken||t)};
 
 let grid=null;
-const fit=()=>{if(!grid||mode!=='play')return;const b=$('ga').parentNode,s=Math.max(20,Math.floor(Math.min(b.clientWidth/grid.c,b.clientHeight/grid.r,92))),k=Math.max(16,Math.min(32,Math.round(s*.38)));
+const fit=()=>{if(!grid||mode!=='play')return;const b=$('ga').parentNode,s=Math.max(20,Math.floor(Math.min(b.clientWidth/grid.c,b.clientHeight/grid.r,120))),k=Math.max(16,Math.min(32,Math.round(s*.38)));
  for(const g of['ga','gb'])$(g).style.width=s*grid.c+'px';
  items().forEach(e=>{e.style.width=e.style.height=s+'px';const t=e.lastChild.style;t.minWidth=t.height=t.lineHeight=k+'px';t.fontSize=k*.68+'px'})};
 addEventListener('resize',fit);

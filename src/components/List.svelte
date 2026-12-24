@@ -1,5 +1,6 @@
 <script lang="ts">
   import { hub } from '../lib/hub.svelte';
+  import { listLines } from '../lib/lines';
   import type { ListItem, ListKind } from '../lib/types';
   let { kind }: { kind: ListKind } = $props();
   let text = $state('');
@@ -25,10 +26,31 @@
     el.focus();
     el.select();
   }
-  function submit(e: SubmitEvent) {
+  const lines = $derived(listLines(text));
+  /** True while a pasted list is being saved. */
+  let saving = $state(false);
+  let box: HTMLTextAreaElement;
+  // The box grows to show a pasted list, up to the limit in the styles.
+  $effect(() => {
+    void text;
+    box.style.height = 'auto';
+    box.style.height = `${box.scrollHeight + box.offsetHeight - box.clientHeight}px`;
+  });
+  async function submit(e?: SubmitEvent) {
+    e?.preventDefault();
+    if (saving || !lines.length) return;
+    const adding = lines;
+    // A pasted list stays in the box until it's saved; a single item clears at once, ready for the next.
+    if (adding.length > 1) saving = true;
+    else text = '';
+    const unsaved = await hub.addAll(kind, adding);
+    if (saving || !text) text = unsaved.join('\n');
+    saving = false;
+  }
+  function addKey(e: KeyboardEvent) {
+    if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
     e.preventDefault();
-    hub.add(kind, text);
-    text = '';
+    submit();
   }
 </script>
 
@@ -59,8 +81,17 @@
     <button class="clear" onclick={() => hub.clearDone(kind)}>Clear ticked</button>
   {/if}
   <form onsubmit={submit}>
-    <input bind:value={text} placeholder={kind === 'shop' ? 'Add an item' : 'Add a to-do'} aria-label={`Add to ${title}`} enterkeyhint="done" />
-    <button>Add</button>
+    <textarea
+      bind:this={box}
+      bind:value={text}
+      rows="1"
+      readonly={saving}
+      onkeydown={addKey}
+      placeholder={kind === 'shop' ? 'Add items' : 'Add to-dos'}
+      aria-label={`Add to ${title}, one per line`}
+      enterkeyhint="done"
+    ></textarea>
+    <button disabled={saving}>{saving ? 'Adding…' : lines.length > 1 ? `Add ${lines.length}` : 'Add'}</button>
   </form>
 </section>
 
@@ -75,7 +106,7 @@
   .edit { flex: 1; min-width: 0; font-size: 16px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--acc); background: var(--bg); min-height: 36px; }
   .x { border: 0; background: none; color: var(--soft); font-size: 22px; width: 36px; height: 36px; flex: none; }
   .clear { align-self: flex-start; border: 0; background: none; color: var(--soft); text-decoration: underline; padding: 4px 0; font-size: 14px; }
-  form { display: flex; gap: 6px; margin-top: auto; }
-  input { flex: 1; font-size: 16px; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); min-height: 44px; }
+  form { display: flex; align-items: flex-end; gap: 6px; margin-top: auto; }
+  textarea { flex: 1; min-width: 0; box-sizing: border-box; font: inherit; font-size: 16px; line-height: 24px; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: inherit; min-height: 44px; max-height: 300px; resize: none; }
   form button { border: 0; border-radius: 12px; background: var(--ink); color: var(--bg); padding: 0 16px; font-weight: 700; min-height: 44px; }
 </style>

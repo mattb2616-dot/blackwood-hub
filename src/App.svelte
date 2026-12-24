@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { hub } from './lib/hub.svelte';
   import Clock from './components/Clock.svelte';
+  import Time from './components/Time.svelte';
   import Today from './components/Today.svelte';
   import Week from './components/Week.svelte';
   import List from './components/List.svelte';
@@ -50,6 +51,7 @@
 {:else}
 {#if !wall}
   <header>
+    <Time />
     <h1>Blackwood Hub</h1>
     <button class="menu" onclick={() => (settingsOpen = true)} aria-label="Settings">
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z" /></svg>
@@ -59,7 +61,7 @@
 
 <main class:wall class:phone={!wall} style:grid-template-areas={wall ? AREAS[hub.settings.layout] : null}>
   <div style:grid-area={wall ? "head" : null} class="headwrap">
-    <Clock />
+    <Clock time={wall} />
     <Weather onsetup={() => (settingsOpen = true)} />
     {#if wall && dinner.inSeason}<DinnerTile compact /><GameTile compact />{/if}
     {#if wall}<Voice inline /><button class="gear" onclick={() => (settingsOpen = true)} aria-label="Settings">⚙</button>{/if}
@@ -87,19 +89,22 @@
 <DinnerAlert />
 
 <style>
-  header { background: var(--acc); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: max(12px, env(safe-area-inset-top)) 16px 12px; position: sticky; top: 0; z-index: 5; }
-  h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
-  .menu { border: 0; background: none; color: #fff; width: 44px; height: 44px; display: grid; place-items: center; }
+  header { background: var(--acc); color: #fff; display: flex; align-items: center; gap: 14px; padding: max(8px, env(safe-area-inset-top)) 16px 8px; position: sticky; top: 0; z-index: 5; }
+  h1 { flex: 1; margin: 0; font-size: 18px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; }
+  .menu { flex: none; margin: 0 -8px 0 auto; border: 0; background: none; color: #fff; width: 44px; height: 44px; display: grid; place-items: center; }
+  @media (max-width: 349px) { h1 { display: none; } }
   main { display: grid; gap: 12px; }
   main > div { display: flex; flex-direction: column; min-height: 0; }
   main > div > :global(.tile) { flex: 1; }
   main.phone { grid-template-columns: minmax(0, 1fr); max-width: 560px; margin: 0 auto; padding: 14px 14px 110px; }
+  main.phone > .headwrap > :global(.head) { flex: 1 0 100%; }
   /* Tall screens wider than a phone, such as the fridge: fill the width, with To-dos (left) and Shopping side by side. */
   @media (min-width: 600px) {
+    header { gap: 20px; }
+    h1 { font-size: 28px; }
     main.phone { max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     main.phone > div { grid-column: 1 / -1; }
     main.phone > .half { grid-column: auto; }
-    main.phone > .headwrap > :global(.head) { flex: 1 0 100%; }
     main.phone .stack > :global(.tile:last-child) { flex: 1 0 auto; }
   }
   main.wall { height: 100dvh; padding: 14px; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: minmax(82px, auto) repeat(3, minmax(0, 1fr)); }
@@ -107,7 +112,7 @@
   main.phone .stack > :global(.tile) { flex: none; }
   main.wall .stack > :global(.tile) { min-height: 0; flex-basis: 0; }
   .headwrap { flex-direction: row !important; align-items: center; gap: 8px 20px; flex-wrap: wrap; }
-  .headwrap > :global(.head) { flex: 1; }
+  .headwrap > :global(.head) { flex: 1 0 300px; }
   .gear { border: 0; background: none; color: var(--soft); font-size: 26px; width: 48px; height: 48px; }
   .sample { text-align: center; color: var(--soft); font-size: 14px; margin: -96px 0 110px; }
   .sample button { border: 0; background: none; color: var(--acc); font-weight: 700; text-decoration: underline; }

@@ -12,6 +12,7 @@ import {
   signOut,
   startLongSignIn
 } from './google';
+import { randomId } from './id';
 import { SampleSource } from './sample';
 import { parsePlan, type RunWeek } from './runs';
 import type { CalEvent, DataSource, ListItem, ListKind, NewEvent, Person } from './types';
@@ -195,19 +196,35 @@ class Hub {
     this.refresh();
   }
 
-  async add(kind: ListKind, title: string) {
+  /** Adds one item, shown straight away. Returns false if it couldn't be saved. */
+  async add(kind: ListKind, title: string): Promise<boolean> {
     title = title.trim();
-    if (!title) return;
-    const temp: ListItem = { id: `tmp-${Date.now()}`, title, done: false };
+    if (!title) return true;
+    const temp: ListItem = { id: `tmp-${randomId()}`, title, done: false };
     this.lists[kind] = [temp, ...this.lists[kind]];
     try {
       await this.freshToken();
       const real = await this.source.add(kind, title);
-      this.lists[kind] = this.lists[kind].map((x) => (x.id === temp.id ? real : x));
+      // A refresh while this was saving may have dropped the temporary item, or already brought in the real one.
+      const rest = this.lists[kind].filter((x) => x.id !== real.id);
+      this.lists[kind] = rest.some((x) => x.id === temp.id) ? rest.map((x) => (x.id === temp.id ? real : x)) : [real, ...rest];
+      return true;
     } catch (e) {
       this.lists[kind] = this.lists[kind].filter((x) => x.id !== temp.id);
       this.fail(e);
+      return false;
     }
+  }
+
+  /**
+   * Adds several items so they end up in the order given. Returns the ones that weren't saved.
+   * New items go to the top of the list, so the last is added first. One at a time: Google limits bursts.
+   */
+  async addAll(kind: ListKind, titles: string[]): Promise<string[]> {
+    for (let i = titles.length - 1; i >= 0; i--) {
+      if (!(await this.add(kind, titles[i]))) return titles.slice(0, i + 1);
+    }
+    return [];
   }
 
   async toggle(kind: ListKind, item: ListItem) {

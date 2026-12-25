@@ -71,20 +71,20 @@ describe('the real dishes', () => {
     const p = makePlan(s, T);
     expect(p.steps.map((x) => `${(x.at - p.ready!) / MIN} ${x.key}`)).toEqual([
       '-85 parboil:in', '-70 fat:in', '-70 pork:in', '-65 parboil:out', '-60 potatoes:in', '-45 sausagemeat:in', '-40 stuffing:in', '-40 pigs:in',
-      '-20 sprouts:in', '-10 pork:out', '-7 pigs:out', '-5 sausagemeat:out', '-5 stuffing:out', '-5 sprouts:out', '-5 gravy:in',
+      '-25 sproutbake:in', '-10 pork:out', '-7 pigs:out', '-5 sausagemeat:out', '-5 stuffing:out', '-5 sproutbake:out', '-5 gravy:in',
       '0 potatoes:out', '0 gravy:out'
     ]);
     expect(p.steps.every((x) => !x.clash.length)).toBe(true);
   });
   it('say where, and both temperatures', () => {
     expect(stepTitle(makePlan(s, T).steps[2])).toBe('Put in oven 2: Pulled pork, 200°C (180°C fan)');
-    expect(DEFAULT_DISHES.filter((d) => d.where === 'Hob').map((d) => d.id)).toEqual(['parboil', 'sprouts', 'gravy']);
+    expect(DEFAULT_DISHES.filter((d) => d.where === 'Hob').map((d) => d.id)).toEqual(['parboil', 'gravy']);
   });
   it.each([
     ['the potatoes are on', 'parboil:in'],
     ['the potatoes are in', 'potatoes:in'],
     ['the duck fat is in', 'fat:in'],
-    ['sprouts are on the hob', 'sprouts:in'],
+    ['the sprouts are in', 'sproutbake:in'],
     ['the pigs in blankets are in', 'pigs:in']
   ])('hears “%s”', (said, key) => expect(parseDinnerVoice(said, makePlan(s, T))?.key).toBe(key));
 });
@@ -104,6 +104,13 @@ describe('sharing between screens', () => {
     const s = state({ 't:in': T });
     expect(readState(stateText(s))).toEqual(s);
     expect(readState('hello')).toEqual(newState());
+  });
+  it('swaps the old sprouts for the bake in a list edited in the app', () => {
+    const s = state({ 't:in': T });
+    s.dishes.v = [...dishes, { id: 'sprouts', name: 'Sprouts and lardons', where: 'Hob', temp: 0, mins: 15, rest: 5 }];
+    const read = readState(stateText(s));
+    expect(read.dishes.v.map((d) => d.id)).toEqual(['p', 't', 's', 'sproutbake']);
+    expect(read.marks).toEqual(s.marks);
   });
   it('uses the app’s own dishes until someone changes them', () => {
     const old = newState();

@@ -60,7 +60,8 @@ export interface Plan {
  * Christmas 2026, spread over three ovens. Packet and recipe times are for one dish in an uncrowded oven, so there's
  * 5 to 10 minutes extra on each: the pigs in blankets and stuffings are the longest time on their Tesco packets
  * (28, 35 and 30 minutes) plus 5, and the potatoes are Good Food's ultimate roast potatoes (50 minutes) plus 10.
- * The pork is an estimate for reheating a big batch, so it says to check. The sprouts are Abel & Cole's recipe.
+ * The pork is an estimate for reheating a big batch, so it says to check. The sprout bake is already made up: its recipe says
+ * 15 minutes at 180°C, and it gets 20 at the pork's 200°C because it will have cooled down.
  */
 export const DEFAULT_DISHES: Dish[] = [
   { id: 'parboil', name: 'Potatoes (parboil)', where: 'Hob', temp: 0, mins: 20, rest: 65, note: 'Turn on ovens 1 and 2 to 200°C (180°C fan) now too. Bring the potatoes to the boil in salted water, then simmer for 2 minutes.', after: 'Drain, shake to roughen the edges and dust with flour.' },
@@ -70,7 +71,7 @@ export const DEFAULT_DISHES: Dish[] = [
   { id: 'sausagemeat', name: 'Apple and honey stuffing', where: 'Oven 3', temp: 200, mins: 40, rest: 5, note: 'If you roll it into balls, turn them now and then.', after: 'Check it’s steaming hot with no raw meat inside.' },
   { id: 'stuffing', name: 'Chestnut and cranberry stuffing balls', where: 'Oven 3', temp: 200, mins: 35, rest: 5, note: 'On greaseproof paper. Swap the trays round halfway.', after: 'Check they’re steaming hot with no raw meat inside.' },
   { id: 'pigs', name: 'Pigs in blankets', where: 'Oven 3', temp: 200, mins: 33, rest: 7, note: 'On greaseproof paper.', after: 'Check they’re steaming hot with no raw meat inside.' },
-  { id: 'sprouts', name: 'Sprouts and lardons', where: 'Hob', temp: 0, mins: 15, rest: 5, note: 'Fry 200g lardons in a little oil for 5 minutes. Add 800g halved sprouts and 2 crushed garlic cloves for 4 to 5 minutes. Add 150ml water and simmer for 5 to 6 minutes, until it’s gone.', after: 'Stir in 50g butter, then season.', link: 'https://abelandcole.co.uk/recipes/brussels-sprouts-with-chestnuts-lardons' },
+  { id: 'sproutbake', name: 'Brussels sprout bake', where: 'Oven 2', temp: 200, mins: 20, rest: 5, note: 'On the shelf next to the pork. Look at it after 15 minutes. Straight from the fridge it may need about 10 minutes more.', after: 'It should be brown and bubbling, and hot in the middle. If not, give it a bit longer.' },
   { id: 'gravy', name: 'Gravy', where: 'Hob', temp: 0, mins: 5, rest: 0, note: 'Boil the kettle, then stir the water into the granules as it says on the tub.' }
 ];
 
@@ -87,7 +88,11 @@ export function readState(text: string | null | undefined): DinnerState {
   const s = newState();
   try {
     const raw = JSON.parse(text || '{}') as Partial<DinnerState>;
-    if (raw.dishes?.at && Array.isArray(raw.dishes.v)) s.dishes = raw.dishes;
+    if (raw.dishes?.at && Array.isArray(raw.dishes.v)) {
+      // The sprouts on the hob became a sprout bake on the day, so change them in a list edited before that too.
+      const bake = DEFAULT_DISHES.find((d) => d.id === 'sproutbake')!;
+      s.dishes = { at: raw.dishes.at, v: raw.dishes.v.map((d) => (d.id === 'sprouts' ? bake : d)) };
+    }
     if (raw.marks && typeof raw.marks === 'object') s.marks = raw.marks;
   } catch {
     /* not ours */

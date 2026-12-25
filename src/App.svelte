@@ -63,10 +63,10 @@
   <div style:grid-area={wall ? "head" : null} class="headwrap">
     <Clock time={wall} />
     <Weather onsetup={() => (settingsOpen = true)} />
-    {#if wall && dinner.inSeason}<DinnerTile compact /><GameTile compact />{/if}
+    {#if wall && dinner.inSeason}<DinnerTile compact /><GameTile game="christmas" compact /><GameTile game="poo" compact />{/if}
     {#if wall}<Voice inline /><button class="gear" onclick={() => (settingsOpen = true)} aria-label="Settings">⚙</button>{/if}
   </div>
-  {#if dinner.inSeason && !wall}<div class="half"><DinnerTile /></div><div class="half"><GameTile /></div>{/if}
+  {#if dinner.inSeason && !wall}<div><DinnerTile /></div><div class="half"><GameTile game="christmas" /></div><div class="half"><GameTile game="poo" /></div>{/if}
   <div style:grid-area={wall ? "today" : null}><Today /></div>
   <div style:grid-area={wall ? "jobs" : null} class="stack half"><List kind="jobs" />{#if todoist.on && !narrow}<MyTasks />{/if}</div>
   <div style:grid-area={wall ? "shop" : null} class="half"><List kind="shop" /></div>

@@ -11,6 +11,7 @@ The Blackwood family dashboard: today's plans, the week ahead, a shared shopping
 - **Matt’s runs this week:** the current week of a running plan, pasted in Settings > Running plan and kept in the family Google account. The format is at the top of `src/lib/runs.ts`.
 - **Christmas dinner:** an oven timer at `#dinner`, linked from the home screen 18–26 December. Mark the first dish as in, by tap or voice ("the pork's in"), and it alerts for each dish after that with its temperature. Shared between screens through a Google Tasks list. With notifications turned on (Android phones signed in through the service), reminders arrive with the app closed, sent by a Cloudflare Durable Object in `worker/src/reminders.ts`; other screens need the app open. The dishes are in `src/lib/dinner.ts`.
 - **Christmas game:** adding and letter tracing for young children, at `games/christmas/`, linked from the home screen on the same dates. A plain page of its own that runs in browsers back to Chrome 49. The letter sounds are `sounds/a.mp3` to `z.mp3`; `docs/split-letter-sounds.py` cuts them from one a-to-z recording.
+- **Reindeer poo patrol:** a silly catching game for young children, at `games/reindeer-poo/`, linked beside the Christmas game. One plain page that runs in browsers back to Chrome 49.
 - **Layouts:** phone layout, plus three wall-screen layouts (Planner, Kitchen, Calm) chosen in Settings.
 - **Sample data:** until Google is connected, the app shows realistic sample data.
 

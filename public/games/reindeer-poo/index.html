@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>Reindeer poo patrol</title>
+<meta name="claude:search" content="A silly Christmas catching game for children of about five. Flying reindeer stop, wiggle and drop smiling poos, and the child slides an elf along the snow to catch them in a bucket. Missed poos land on Santa's hat or go splat for a second elf to mop up. Ten poos fill the tank and blast Santa's sleigh into the sky. Bright turquoise cartoon snow scene, with rude noises, spoken counting and no way to lose.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@700&family=Titan+One&display=swap">
+<style>
+/* Runs in browsers back to Chrome 49 (smart fridges): no CSS grid, flex gap, min() or clamp(), and no script newer than ES2015. */
+:root{color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#fff;color:#4a2412;font:700 20px/1.3 Andika,"Comic Sans MS",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+#stage{position:relative;height:100%;overflow:hidden;background:#27b3b1}
+#pic{position:absolute;top:0;left:0;width:100%;height:100%;display:block;touch-action:none}
+#pic text{font-family:"Titan One","Comic Sans MS",sans-serif;text-anchor:middle}
+button{font:inherit;border:0;margin:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus{outline:0}button:focus-visible{outline:4px solid #ffd23f;outline-offset:3px}
+.top{position:absolute;z-index:3;top:10px;width:48px;height:48px;border-radius:50%;background:#fff;box-shadow:0 3px 0 #12706f}
+.top svg{display:block;margin:10px;width:28px;height:28px;fill:none;stroke:#4a2412;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#home{left:10px}#sound{right:10px}
+#sound[aria-pressed=false] .on{display:none}#sound[aria-pressed=true] .off{display:none}
+#tank{position:absolute;z-index:2;top:10px;left:50%;width:190px;margin-left:-95px;padding:4px;background:#fff;border-radius:16px;box-shadow:0 3px 0 #12706f;display:flex;flex-wrap:wrap;pointer-events:none}
+#tank i{display:block;width:20%;height:34px;padding:2px}
+#tank svg{display:block;width:100%;height:100%;opacity:.16;transition:transform .3s}
+#tank .on svg{opacity:1;transform:scale(1.12)}
+.panel{position:absolute;z-index:2;left:0;right:0;top:9%;padding:0 16px;text-align:center;pointer-events:none}
+h1,h2{font:400 60px/1 "Titan One","Comic Sans MS",sans-serif;font-size:16vmin;color:#fff;margin:0 0 12px;text-shadow:0 5px 0 #4a2412}
+.panel p{display:inline-block;margin:0 0 18px;padding:6px 18px;background:#fff;border-radius:20px}
+.go{display:block;pointer-events:auto;margin:0 auto;min-width:200px;padding:14px 34px;border-radius:26px;background:#d8232f;color:#fff;font:400 36px/1.1 "Titan One","Comic Sans MS",sans-serif;box-shadow:0 7px 0 #8d1019}
+.back{display:inline-block;pointer-events:auto;margin-top:20px;padding:8px 14px;color:#4a2412}
+.go:active{transform:translateY(5px);box-shadow:0 2px 0 #8d1019}
+@media(min-width:700px) and (min-height:600px){h1,h2{font-size:104px}.panel p{font-size:26px}#tank{width:260px;margin-left:-130px}#tank i{height:46px}}
+@media(max-height:500px){#tank{width:330px;margin-left:-165px;flex-wrap:nowrap}#tank i{width:10%}h1,h2{font-size:52px;margin-bottom:6px}.panel{top:4%}.panel p{margin-bottom:8px}.back{margin-top:6px}.go{font-size:28px;padding:9px 28px}}
+/* A fridge's browser counts the space behind its own toolbars as page, so stop short of the bottom on tall screens. */
+@media(orientation:portrait) and (min-width:600px){#stage{max-height:144vw}}
+</style></head><body>
+<div id="stage">
+<svg id="pic" role="img" aria-label="Reindeer flying over the snow, with Santa and two elves below">
+<defs>
+<symbol id="poo" viewBox="-32 -56 64 60" overflow="visible"><path d="M-30-8c0-12 8-14 10-15-6-12 4-17 8-18-2-9 8-10 10-15 9 4 11 10 8 15 10 1 14 11 9 18 9 1 15 7 15 15C30 1 20 3 0 3S-30 1-30-8z" fill="#8a4b22"/><path d="M-20-23q18 8 38-1M-12-41q10 5 19 0" fill="none" stroke="#5f2f12" stroke-width="3.500" stroke-linecap="round"/><path d="M-22-10q2-6 8-7" fill="none" stroke="#bd7a45" stroke-width="4" stroke-linecap="round"/><circle cx="-8" cy="-14" r="6" fill="#fff"/><circle cx="9" cy="-14" r="6" fill="#fff"/><circle cx="-7" cy="-13" r="3" fill="#2b1206"/><circle cx="8" cy="-13" r="3" fill="#2b1206"/><path d="M-7-5q7 7 15 0z" fill="#fff"/></symbol>
+<symbol id="gold" viewBox="-32 -56 64 60" overflow="visible"><path d="M-30-8c0-12 8-14 10-15-6-12 4-17 8-18-2-9 8-10 10-15 9 4 11 10 8 15 10 1 14 11 9 18 9 1 15 7 15 15C30 1 20 3 0 3S-30 1-30-8z" fill="#ffc92e" stroke="#fff" stroke-width="3"/><path d="M-20-23q18 8 38-1M-12-41q10 5 19 0" fill="none" stroke="#d18a00" stroke-width="3.500" stroke-linecap="round"/><path d="M-15-17h14v6h-14zM3-17h14v6H3zM-2-15h6" fill="#2b1206" stroke="#2b1206" stroke-width="2" stroke-linejoin="round"/><path d="M-7-6q7 7 15 0z" fill="#fff"/></symbol>
+<symbol id="splat" viewBox="-50 -20 100 40" overflow="visible"><path d="M-46 4c-4-10 12-8 14-13s16-1 20-6 14 5 22 1 10 8 20 7 18 6 14 12-20 3-28 7-20-2-28 1-28 2-34-9z" fill="#8a4b22"/><circle cx="-52" cy="-6" r="4" fill="#8a4b22"/><circle cx="52" cy="-9" r="5" fill="#8a4b22"/><path d="M-13-3l8 6m0-6l-8 6M7-3l8 6m0-6l-8 6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="puff" viewBox="-30 -30 60 60" overflow="visible"><path d="M-24 6c-10-14 6-22 12-18 4-14 24-12 24 0 14-2 18 16 8 22-4 14-20 12-24 6-8 6-20 2-20-10z" fill="#c9dd5a"/></symbol>
+<symbol id="gift" viewBox="0 0 60 60" overflow="visible"><path d="M8 26h44v29H8z" fill="#d8232f"/><path d="M5 17h50v11H5z" fill="#f0444f"/><path d="M25 17h10v38H25z" fill="#ffd23f"/><path d="M30 17C12 18 12 2 22 5q6 2 8 12 2-10 8-12c10-3 10 13-8 12z" fill="#ffd23f"/></symbol>
+</defs>
+<g id="bg"></g><g id="splats"></g><g id="santa"></g><g id="helper"></g><g id="deers"></g><g id="fall"></g><g id="elf"></g><g id="sleigh"></g><g id="fx"></g>
+</svg>
+<button class="top" id="home" aria-label="Back to the start" hidden><svg viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M6 10v10h12V10"/></svg></button>
+<button class="top" id="sound" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16 9q2 3 0 6M19 6q4 6 0 12"/><path class="off" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+<div id="tank" aria-hidden="true" hidden></div>
+<div class="panel" id="start"><h1>Reindeer<br>poo patrol</h1><p>Catch the poo in the bucket!</p><button class="go" id="play">Play</button><a class="back" id="back" href="../../" hidden>Back to the dashboard</a></div>
+<div class="panel" id="end" hidden><h2 id="endt"></h2><p id="endp"></p><button class="go" id="next"></button></div>
+</div>
+<script>{
+const $=i=>document.getElementById(i),R=Math.random,TEN=10;
+const rand=(a,b)=>a+R()*(b-a),one=a=>a[R()*a.length|0],clampTo=(v,a,b)=>Math.max(a,Math.min(b,v));
+const put=(e,x,y,s,r,sx)=>e.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(r||0).toFixed(1)}) scale(${((s||1)*(sx||1)).toFixed(3)} ${(s||1).toFixed(3)})`);
+const add=(parent,html)=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=html;$(parent).appendChild(g);return g};
+const drop=e=>{if(e.parentNode)e.parentNode.removeChild(e)};
+const use=(n,s)=>`<use xlink:href="#${n}" x="${-s/2}" y="${-s*.93}" width="${s}" height="${s*.94}"/>`;
+
+// ---- pictures: characters stand on 0,0; reindeer are centred on it and face right
+const DEER=`<g class="legs" stroke="#6d3d1a" stroke-width="13" stroke-linecap="round"><path d="M-38 22L-46 66"/><path d="M-20 26L-16 70"/><path d="M26 26L20 70"/><path d="M42 20L50 64"/></g>
+<g class="tail"><path d="M-54-14q-26-20-30 2 8 16 30 14z" fill="#fff1dc" stroke="#6d3d1a" stroke-width="3"/></g>
+<ellipse rx="64" ry="38" fill="#a9682f"/><path d="M-50 14q48 30 100 0-20 25-50 24T-50 14z" fill="#e7bd87"/>
+<path d="M34-8L56-52l34 14-26 50z" fill="#a9682f"/>
+<g fill="none" stroke="#6d3d1a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M66-72q-4-26-22-34M58-92l-18 2M84-74q4-24 22-30M91-92l17 5"/></g>
+<path d="M54-60q-30-12-30 4 10 14 32 8z" fill="#6d3d1a"/><ellipse cx="80" cy="-50" rx="35" ry="28" fill="#a9682f"/><ellipse cx="98" cy="-40" rx="24" ry="18" fill="#e7bd87"/><circle cx="116" cy="-50" r="13" fill="#e3202f"/><ellipse cx="112" cy="-55" rx="4" ry="3" fill="#ffb3b3"/>
+<g class="calm"><circle cx="76" cy="-60" r="9" fill="#fff"/><circle cx="79" cy="-59" r="5" fill="#2b1206"/><path d="M86-32q12 9 22 0" fill="none" stroke="#6d3d1a" stroke-width="4" stroke-linecap="round"/></g>
+<g class="push" fill="none" stroke="#2b1206" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M68-68l14 8-14 7"/><circle cx="98" cy="-31" r="5" fill="#2b1206"/><ellipse cx="78" cy="-40" rx="8" ry="5" fill="#ff7d6b" stroke="none"/></g>
+<path d="M38-34q22 22 46 10l-6 16q-26 8-50-10z" fill="#d8232f"/><path d="M40-20l-16 34 16 6 12-34z" fill="#a81420"/>`;
+const elfBody=(coat,dark)=>`<path d="M-12-34V-8M12-34V-8" stroke="#fff" stroke-width="13"/><path d="M-12-34V-8M12-34V-8" stroke="#d8232f" stroke-width="13" stroke-dasharray="6 6"/>
+<path d="M-26 0q-10-16-2-14 8 4 22 2v12zM26 0q10-16 2-14-8 4-22 2v12z" fill="${dark}"/><path d="M-20-90h40l12 54q-32 14-64 0z" fill="${coat}"/><path d="M-28-56h56l3 10h-62z" fill="#4a2412"/><path d="M-7-58h14v14H-7z" fill="#ffd23f"/>`;
+const elfHead=`<path d="M-24-112l-30-14q6 26 28 26zM24-112l30-14q-6 26-28 26z" fill="#f0b088"/><circle cy="-112" r="29" fill="#ffcba4"/><circle cx="-10" cy="-114" r="4.500" fill="#2b1206"/><circle cx="10" cy="-114" r="4.500" fill="#2b1206"/><circle cy="-106" r="5" fill="#f0946e"/><circle cx="-19" cy="-103" r="5" fill="#ff9c86"/><circle cx="19" cy="-103" r="5" fill="#ff9c86"/>`;
+$('elf').innerHTML=elfBody('#1f9e4b','#12692f')+elfHead+`<path d="M-9-98q9 10 18 0z" fill="#8d1019"/><g id="pile"></g>
+<path d="M-54-200H54L42-134H-42z" fill="#ffd23f"/><path d="M18-200h36l-12 66H12z" fill="#eda916"/><path d="M-58-206H58v12H-58z" fill="#fff0b0"/><use xlink:href="#poo" x="-18" y="-186" width="36" height="34"/>
+<g fill="none" stroke="#1f9e4b" stroke-width="13" stroke-linecap="round"><path d="M-22-80Q-58-96-48-142M22-80Q58-96 48-142"/></g><circle cx="-48" cy="-145" r="9" fill="#ffcba4"/><circle cx="48" cy="-145" r="9" fill="#ffcba4"/>`;
+$('helper').innerHTML=elfBody('#e2570f','#a03a05')+elfHead+`<path d="M-9-96q9-7 18 0" fill="none" stroke="#8d1019" stroke-width="4" stroke-linecap="round"/><path d="M-30-124q6-46 46-54 20-2 26 14-16-4-20 6l8 34q-30-14-60 0z" fill="#e2570f"/><circle cx="42" cy="-162" r="9" fill="#ffd23f"/><path d="M-31-122q31-14 62 0" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/>
+<g id="mop"><path d="M10-80L58-8" stroke="#9b6a3c" stroke-width="7" stroke-linecap="round"/><path d="M44-16l22-8 18 24H40z" fill="#fff" stroke="#c4d8dc" stroke-width="3"/></g><path d="M20-78L36-46M-20-78Q-2-50 28-54" fill="none" stroke="#e2570f" stroke-width="12" stroke-linecap="round"/>`;
+const SHEAD=`<circle cy="-138" r="31" fill="#ffcba4"/><path d="M-36-134q-6 62 36 66 42-4 36-66-12 18-36 12-24 6-36-12z" fill="#fff"/><path d="M-20-122q10-10 20 0 10-10 20 0-10 12-20 4-10 8-20-4z" fill="#e4eef0"/><circle cy="-130" r="7" fill="#f0946e"/><circle cx="-12" cy="-143" r="4" fill="#2b1206"/><circle cx="12" cy="-143" r="4" fill="#2b1206"/><path d="M-32-158q4-40 32-42t32 42z" fill="#d8232f"/><path d="M-34-158H34" stroke="#fff" stroke-width="14" stroke-linecap="round"/>`;
+$('santa').innerHTML=`<path d="M-34-34h28V0h-38q0-12 10-12zM34-34H6V0h38q0-12-10-12z" fill="#2b1a14"/><path d="M-32-112Q-62-70-54-26q54 18 108 0 8-44-22-86z" fill="#d8232f"/><path d="M14-108q26 40 18 88l22-6q8-44-22-86z" fill="#a81420"/><path d="M-56-24q56 18 112 0" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="M-57-58q57 18 114 0v14q-57 18-114 0z" fill="#2b1a14"/><path d="M-11-54h22v18h-22z" fill="#ffd23f"/>
+<g class="arms"><path d="M-36-98q-32 12-34 40M36-98q32 12 34 40" fill="none" stroke="#d8232f" stroke-width="22" stroke-linecap="round"/><circle cx="-70" cy="-54" r="12" fill="#fff"/><circle cx="70" cy="-54" r="12" fill="#fff"/></g>${SHEAD}<circle cx="0" cy="-203" r="10" fill="#fff"/><g id="hat"></g>`;
+$('sleigh').innerHTML=`<path d="M90-60Q200-20 262-88" fill="none" stroke="#4a2412" stroke-width="5"/><g transform="translate(300 -74)">${DEER}</g>
+<g transform="translate(24 -34)">${SHEAD}<circle cy="-203" r="10" fill="#fff"/><path d="M-34-84h68l12 90h-92z" fill="#d8232f"/></g>
+<path d="M-108-66h64q4 34 40 30l70-2q30-2 26-44 34 6 24 48-8 32-44 32H-60q-44 0-48-64z" fill="#1f9e4b"/><path d="M-90-20q14 18 34 18H70q32 0 42-26" fill="none" stroke="#12692f" stroke-width="8"/><path d="M-96 22H96q34 0 40-30M-56-2v22M60-2v22" fill="none" stroke="#ffd23f" stroke-width="9" stroke-linecap="round"/>
+<path d="M-128-130h76v74h-76z" fill="#ffd23f"/><path d="M-134-136h88v12h-88z" fill="#fff0b0"/><use xlink:href="#poo" x="-116" y="-120" width="52" height="50"/><use xlink:href="#poo" x="-124" y="-176" width="36" height="34"/><use xlink:href="#poo" x="-90" y="-178" width="38" height="36"/><path d="M-126-66h-34v-18h-14v42h14v-8h34z" fill="#8a5a14"/>`;
+
+// ---- noises
+let sound=true,ac=null,voice=null;
+try{sound=localStorage.getItem('xmas-sound')!=='off'}catch(e){}
+const synth=window.speechSynthesis;
+const pickVoice=()=>{const v=synth?synth.getVoices():[],en=v.filter(x=>/^en/i.test(x.lang));voice=en.find(x=>/^en[-_]GB/i.test(x.lang))||en[0]||null};
+if(synth&&synth.addEventListener)synth.addEventListener('voiceschanged',pickVoice);
+pickVoice();setTimeout(pickVoice,1500);
+const say=t=>{if(!sound||!synth||!window.SpeechSynthesisUtterance)return;try{synth.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';if(voice)u.voice=voice;u.rate=.95;u.pitch=1.2;synth.speak(u)}catch(e){}};
+const wake=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+const note=(f,at,len,v)=>{if(!sound||!ac)return;const t=ac.currentTime+(at||0),o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+(len||.3));o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+(len||.3))};
+// a parp is a buzzy low note whose pitch wobbles as it runs out of puff
+const parp=(len,base)=>{if(!sound||!ac)return;const t=ac.currentTime,o=ac.createOscillator(),w=ac.createOscillator(),wg=ac.createGain(),f=ac.createBiquadFilter(),g=ac.createGain(),b=base||rand(75,150);
+ o.type='sawtooth';o.frequency.setValueAtTime(b,t);o.frequency.linearRampToValueAtTime(b*rand(1.1,1.5),t+len*.4);o.frequency.linearRampToValueAtTime(b*rand(.5,.8),t+len);
+ w.type='square';w.frequency.setValueAtTime(rand(22,34),t);w.frequency.linearRampToValueAtTime(rand(9,16),t+len);wg.gain.value=b*.28;w.connect(wg);wg.connect(o.frequency);
+ f.type='lowpass';f.frequency.value=950;f.Q.value=5;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.24,t+.03);g.gain.setValueAtTime(.24,t+len*.75);g.gain.linearRampToValueAtTime(.001,t+len);
+ o.connect(f);f.connect(g);g.connect(ac.destination);o.start(t);w.start(t);o.stop(t+len);w.stop(t+len)};
+const splatNoise=()=>{if(!sound||!ac)return;const n=ac.sampleRate*.22|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(R()*2-1)*(1-i/n)*(1-i/n);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=700;g.gain.value=.6;s.connect(f);f.connect(g);g.connect(ac.destination);s.start()};
+
+// ---- the world: W by H units, always at least 560 wide or 760 tall
+let W=560,H=1000,G=930,DY=250,mode='start',level=1,caught=0,dropped=0,time=0,launchT=0,pushed=false;
+const elf={x:280,to:280,sq:0},santa={x:120,to:400,ouch:0,poos:0,wait:0},helper={x:460,mop:0};
+let deers=[],poos=[],splats=[],fx=[];
+const scenery=()=>{let flakes='',trees='';for(let i=0;i<34;i++)flakes+=`<circle cx="${i*.618%1*W|0}" cy="${i*.414%1*H*.8|0}" r="${3+i%4}" fill="#fff" opacity=".75"/>`;
+ const hz=G-190,k=Math.max(3,Math.round(W/150));for(let i=0;i<k;i++){const x=(i+.5)*W/k+(i%2?22:-18),s=1+(i*7%4)*.17;trees+=`<g transform="translate(${x.toFixed(0)} ${hz+28+(i%3)*14}) scale(${s})"><path d="M-7 0h14v16H-7z" fill="#6d3d1a"/><path d="M0-112L44-50H26L54 2H-54l28-52h-18z" fill="#127a5b"/><path d="M0-112l22 31q-10 9-22 0-12 9-22 0z" fill="#fff"/></g>`}
+ $('bg').innerHTML=`<path d="M0 0h${W}v${H}H0z" fill="#27b3b1"/><circle cx="${W*.8}" cy="${DY+90}" r="96" fill="#ffe98a"/><path d="M0 ${hz-40}Q${W*.25} ${hz-130} ${W*.55} ${hz-20}T${W} ${hz-50}V${H}H0z" fill="#8fdad6"/>${flakes}${trees}<path d="M0 ${hz+30}Q${W*.3} ${hz-6} ${W*.6} ${hz+34}T${W} ${hz+20}V${H}H0z" fill="#fff"/><path d="M0 ${G-34}Q${W*.4} ${G-60} ${W} ${G-26}V${H}H0z" fill="#e6f5f5"/><path d="M0 ${G+14}Q${W*.5} ${G+2} ${W} ${G+16}V${H}H0z" fill="#fff"/>`};
+const size=()=>{const w=$('stage').clientWidth||560,h=$('stage').clientHeight||1000;if(w<h){W=560;H=560*h/w}else{H=760;W=760*w/h}
+ const tall=h<=500?50:(w>=700&&h>=600?112:88);G=H-44;DY=tall*H/h+130;$('pic').setAttribute('viewBox',`0 0 ${W} ${H}`);
+ elf.x=elf.to=clampTo(elf.x,60,W-60);santa.x=clampTo(santa.x,80,W-80);helper.x=clampTo(helper.x,50,W-50);deers.forEach(d=>{d.x=clampTo(d.x,-100,W+100);d.to=clampTo(d.to,80,W-80)});scenery()};
+
+const pop=(x,y,html,life,vy,s)=>{const e=add('fx',html);fx.push({e,x,y,t:0,life,vx:rand(-14,14),vy,s:s||1,r:rand(-12,12)});put(e,x,y,.01)};
+const word=(x,y,t,c)=>pop(clampTo(x,110,W-110),y,`<text font-size="44" fill="${c||'#fff'}" stroke="#4a2412" stroke-width="9" stroke-linejoin="round" paint-order="stroke">${t}</text>`,1.3,-46);
+const puff=(x,y,s,vx)=>{pop(x,y,'<use xlink:href="#puff" x="-30" y="-30" width="60" height="60"/>',1.1,-18,s);fx[fx.length-1].vx=vx||rand(-30,30)};
+
+const newDeer=i=>{const g=add('deers',DEER),q=c=>g.querySelector(c),d={g,i,legs:Array.from(g.querySelectorAll('.legs path')),tail:q('.tail'),calm:q('.calm'),push:q('.push'),x:i%2?W+120:-120,to:0,dir:1,st:'go',t:0,wob:R()*6};aim(d);d.push.style.display='none';return d};
+const aim=d=>{const near=clampTo(d.x,80,W-80);let x=R()<.3?santa.x:near+one([-1,1])*rand(130,430);if(x<80||x>W-80)x=rand(90,W-90);d.to=x;d.st='go';d.dir=d.to+58*(d.to>d.x?1:-1)>d.x?1:-1;
+ d.calm.style.display='';d.push.style.display='none'};
+const squeeze=d=>{d.st='push';d.t=0;d.calm.style.display='none';d.push.style.display=''};
+const letGo=d=>{const x=clampTo(d.x-d.dir*58,40,W-40),y=deerY(d)+24,gold=++dropped%5===0,e=add('fall',use(gold?'gold':'poo',gold?84:70));put(e,x,y);
+ poos.push({e,x,y,gold,v:(G-200-DY)/[2.7,2.3,2][level-1],r:0});if(mode==='play')parp(gold?1.1:rand(.25,.75));word(x-d.dir*46,y-6,one(['Parp!','Toot!','Pffft!','Plop!']),'#e8f59a');puff(x-d.dir*30,y-14,.8,-d.dir*50);d.st='phew';d.t=0;d.calm.style.display='';d.push.style.display='none'};
+const deerY=d=>(mode==='start'&&W<=560?Math.max(DY,H*.47):DY)+[0,66,30][d.i]+Math.sin(time*3+d.wob)*7;
+
+const tank=()=>{let h='';for(let i=0;i<TEN;i++)h+=`<i class="${i<caught?'on':''}"><svg viewBox="-34 -58 68 64"><use xlink:href="#poo" x="-32" y="-56" width="64" height="60"/></svg></i>`;$('tank').innerHTML=h;
+ $('pile').innerHTML=[[-24,-196],[22,-196],[0,-204],[-34,-214],[32,-216],[-10,-232],[14,-236],[0,-254],[-22,-246],[4,-276]].slice(0,caught).map(p=>`<use xlink:href="#poo" x="${p[0]-22}" y="${p[1]-36}" width="44" height="42"/>`).join('')};
+const clearAll=()=>{[deers.map(d=>d.g),poos.map(p=>p.e),splats.map(s=>s.e),fx.map(f=>f.e)].forEach(l=>l.forEach(drop));deers=[];poos=[];splats=[];fx=[];santa.poos=0;santa.ouch=0;$('hat').innerHTML=''};
+const show=m=>{mode=m;$('start').hidden=m!=='start';$('end').hidden=m!=='end';$('home').hidden=m==='start';$('tank').hidden=m!=='play';
+ $('sleigh').style.display=m==='launch'?'':'none';$('elf').style.display=$('helper').style.display=m==='end'||m==='launch'?'none':'';$('santa').style.display=m==='launch'?'none':''};
+const herd=()=>{for(let i=0;i<level;i++)deers.push(newDeer(i))};
+const begin=l=>{wake();level=l;caught=dropped=0;clearAll();tank();herd();show('play');say(l===1?'Uh oh! The reindeer needs a poo! Slide the elf to catch it in the bucket.':`Uh oh! Now ${l===2?'two':'three'} reindeer need a poo!`)};
+const home=()=>{if(synth)synth.cancel();level=1;caught=dropped=0;clearAll();tank();herd();show('start')};
+
+const catchIt=p=>{elf.sq=1;if(mode!=='play'){return}
+ caught++;tank();note(330+caught*45,0,.25);note(495+caught*45,.08,.3);if(p.gold){[880,1108,1318].forEach((f,i)=>note(f,.1+i*.09,.35));word(p.x,G-290,'Golden poo!','#ffd23f')}else word(p.x,G-290,String(caught),'#ffd23f');
+ if(caught<TEN)say(p.gold?`${caught}! A golden poo!`:String(caught));else{say('Ten! The poo tank is full! Three, two, one!');launch()}};
+const onSanta=()=>{santa.poos=Math.min(3,santa.poos+1);santa.ouch=2.6;$('hat').innerHTML=[0,1,2].slice(0,santa.poos).map(i=>`<use xlink:href="#poo" x="${-26+i*3}" y="${-250-i*34}" width="${54-i*6}" height="${50-i*6}"/>`).join('');
+ word(santa.x,G-270-santa.poos*24,one(['Oh no ho ho!','Not my hat!','Poo-ey!']),'#fff');if(mode==='play'){splatNoise();say(one(['Oh no ho ho!','Hey! Not my hat!','Poo-ey! Ho ho ho!']))}};
+const onSnow=p=>{const e=add('splats','<use xlink:href="#splat" x="-50" y="-20" width="100" height="40"/>');splats.push({e,x:p.x,y:G-6,t:0});if(splats.length>6)drop(splats.shift().e);if(mode==='play')splatNoise();word(p.x,G-60,'Splat!')};
+const launch=()=>{clearAll();launchT=0;pushed=false;show('launch');elf.to=60};
+const landed=()=>{show('end');const last=level===3;$('endt').innerHTML=last?'Poo<br>champion!':'Poo power!';$('endp').textContent=last?'You saved Christmas, with poo!':'Santa’s sleigh runs on poo!';$('next').textContent=last?'Play again':'More poo!';
+ [523,659,784,1047].forEach((f,i)=>note(f,i*.13,.5));say(last?'You are the poo champion! You saved Christmas, with poo!':'Poo power! Do you want more poo?')};
+
+// ---- one frame
+const step=dt=>{time+=dt;
+ if(mode==='start'&&poos.length){const p=poos[0];elf.to=p.x+(p.x*7%10<3?150:0)} // the start screen plays itself, and misses some
+ elf.to=clampTo(elf.to,60,W-60);const dx=elf.to-elf.x;elf.x+=dx*Math.min(1,dt*(mode==='start'?3:14));elf.sq=Math.max(0,elf.sq-dt*4);
+ put($('elf'),elf.x,G+18-Math.abs(Math.sin(time*14))*Math.min(8,Math.abs(dx)*.2),1-elf.sq*.09,clampTo(dx*.06,-9,9));
+ if(santa.ouch>0){santa.ouch-=dt;put($('santa'),santa.x+Math.sin(time*30)*4,G-14,1.05,Math.sin(time*22)*5);if(santa.ouch<=0){santa.poos=0;$('hat').innerHTML=''}}
+ else{const s=santa.to-santa.x;if(Math.abs(s)<4){santa.wait-=dt;if(santa.wait<0){santa.to=rand(80,W-80);santa.wait=rand(.4,1.6)}}else santa.x+=Math.sign(s)*dt*52;put($('santa'),santa.x,G-14,1.05,Math.abs(s)<4?0:Math.sin(time*8)*4)}
+ const job=splats.find(s=>s.t>.7);let hop=0;if(job){const s=job.x-46-helper.x;if(Math.abs(s)>5){helper.x+=Math.sign(s)*dt*230;hop=1}else{helper.mop+=dt;if(helper.mop>.8){helper.mop=0;drop(job.e);splats.splice(splats.indexOf(job),1)}}}
+ put($('helper'),helper.x,G+2-hop*Math.abs(Math.sin(time*13))*12,.86,0);$('mop').setAttribute('transform',`rotate(${helper.mop?Math.sin(time*24)*11:0} 10 -80)`);
+ splats.forEach(s=>{s.t+=dt;put(s.e,s.x,s.y,Math.min(1,s.t*7))});
+ deers.forEach(d=>{const y=deerY(d);d.t+=dt;let r=0,sh=0;const sp=[150,170,185][level-1];
+  if(d.st==='go'){const goal=d.to+d.dir*58,s=goal-d.x;if(s*d.dir<=sp*dt){squeeze(d)}else d.x+=d.dir*sp*dt}
+  else if(d.st==='push'){r=-9*d.dir;sh=Math.sin(time*55)*3.5;if(d.t>.95)letGo(d)}
+  else if(d.t>.6)aim(d);
+  d.legs.forEach((l,i)=>l.setAttribute('transform',`rotate(${d.st==='go'?(Math.sin(time*11+i*1.7)*20).toFixed(1):d.st==='push'?(i<2?-14:-22):0} ${[-38,-20,26,42][i]} 22)`));
+  d.tail.setAttribute('transform',`rotate(${d.st==='push'?55:Math.sin(time*9)*10} -54 -8)`);put(d.g,d.x+sh,y,1,r,d.dir)});
+ poos=poos.filter(p=>{if(mode==='launch')return false;const was=p.y;p.y+=p.v*dt;p.r+=dt*4;put(p.e,p.x,p.y,1,Math.sin(p.r)*11);const rim=G-182;let gone=false;
+  if(was<rim&&p.y>=rim&&Math.abs(p.x-elf.x)<76){gone=true;catchIt(p)}
+  else if(was<G-215&&p.y>=G-215&&Math.abs(p.x-santa.x)<44&&Math.abs(p.x-elf.x)>=76){gone=true;onSanta()}
+  else if(p.y>G-6){gone=true;onSnow(p)}
+  if(gone)drop(p.e);return !gone});
+ if(mode==='launch')poos=[]; // the tenth catch has already cleared the screen
+ fx=fx.filter(f=>{f.t+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.g)f.vy+=f.g*dt;put(f.e,f.x,f.y,Math.max(.01,f.s*Math.min(1,f.t*8)),f.r);f.e.setAttribute('opacity',Math.max(0,Math.min(1,(f.life-f.t)*3)).toFixed(2));if(f.t<f.life)return true;drop(f.e);return false});
+ if(mode==='launch')fly(dt)};
+let nextPuff=0;
+const fly=dt=>{launchT+=dt;const t=launchT,s=Math.min(1,W/760),x0=W*.33,u=Math.max(0,t-3.6);nextPuff-=dt;let x=x0,y=G-30,r=0;
+ if(t<3.6){x+=Math.sin(time*50)*t*1.6;const n=3-Math.floor(t/1.2);if(n!==fly.n){fly.n=n;pop(W/2,G-440,`<text font-size="150" fill="#ffd23f" stroke="#4a2412" stroke-width="18" stroke-linejoin="round" paint-order="stroke">${n}</text>`,1.1,-10);parp(.35,80+(3-n)*25)}}
+ else{if(!pushed){pushed=true;fly.n=0;parp(2.6,70);word(W/2,G-400,'PAAAARP!','#e8f59a')}x=x0+u*60+u*u*95;y=G-30-u*u*190;r=-Math.min(26,u*22)}
+ put($('sleigh'),x,y,s,r);
+ if(nextPuff<0){nextPuff=t<3.6?.22:.05;puff(x-150*s,y-50*s+(u?rand(0,40):0),t<3.6?.7:rand(1,2),-90);if(u>.4&&R()<.35&&y>0){pop(x-60,y+20,'<use xlink:href="#gift" x="-30" y="-30" width="60" height="60"/>',2.4,40);fx[fx.length-1].g=380}}
+ if(u>2.9)landed()};
+
+// ---- fingers, mouse and arrow keys
+const at=e=>{const b=$('pic').getBoundingClientRect(),p=e.touches?e.touches[0]:e;return[(p.clientX-b.left)*W/b.width,(p.clientY-b.top)*H/b.height]};
+let held=false;
+const down=e=>{if(e.cancelable)e.preventDefault();wake();held=true;if(mode!=='play')return;const p=at(e);elf.to=p[0];
+ const d=deers.find(d=>d.st==='go'&&Math.abs(d.x-p[0])<95&&Math.abs(deerY(d)-p[1])<95);if(d&&poos.length<4)squeeze(d)}; // tap a reindeer and it has to go right now
+const move=e=>{if(mode==='play'&&(held||!e.touches)){if(e.cancelable)e.preventDefault();elf.to=at(e)[0]}};
+const pic=$('pic');pic.addEventListener('touchstart',down,{passive:false});pic.addEventListener('touchmove',move,{passive:false});pic.addEventListener('mousedown',down);pic.addEventListener('mousemove',move);
+addEventListener('touchend',()=>{held=false;wake()});addEventListener('mouseup',()=>{held=false});
+addEventListener('keydown',e=>{if(mode==='play'&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();elf.to=elf.x+(e.key==='ArrowLeft'?-130:130)}});
+$('play').addEventListener('click',()=>begin(1));$('next').addEventListener('click',()=>begin(level%3+1));$('home').addEventListener('click',home);
+const showSound=()=>$('sound').setAttribute('aria-pressed',String(sound));
+$('sound').addEventListener('click',()=>{sound=!sound;try{localStorage.setItem('xmas-sound',sound?'on':'off')}catch(e){}if(!sound&&synth)synth.cancel();wake();showSound();if(sound)parp(.4)});
+addEventListener('resize',size);
+if(/[?&]hub/.test(location.search))$('back').hidden=false; // opened from Blackwood Hub
+size();showSound();home();
+let lastT=0;const loop=t=>{const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;step(dt);requestAnimationFrame(loop)};requestAnimationFrame(loop);
+}</script></body></html>

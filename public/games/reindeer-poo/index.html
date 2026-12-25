@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">
 <title>Reindeer poo patrol</title>
-<meta name="claude:search" content="A silly Christmas catching game for children of about five. Flying reindeer stop, wiggle and drop smiling poos, and the child slides an elf along the snow to catch them in a bucket. Missed poos land on Santa's hat or go splat for a second elf to mop up. Ten poos fill the tank and blast Santa's sleigh into the sky. Bright turquoise cartoon snow scene, with rude noises, spoken counting and no way to lose.">
+<meta name="claude:search" content="A silly Christmas catching game for children of about five. Flying reindeer stop, wiggle and drop smiling poos, and the child slides an elf along the snow to catch them in a bucket. Missed poos land on Santa's hat or go splat for a second elf to mop up. Ten poos fill the tank and blast Santa's sleigh into the sky. Ten levels with giant, bouncy, windblown and golden poos, and power-ups in bubbles: big bucket, magnet, baked beans and loo roll. Bright cartoon snow scene, with rude noises, spoken counting, five gentle levels that cannot be lost, five harder ones with hearts and sprouts to dodge, and an endless mode with a best score.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@700&family=Titan+One&display=swap">
 <style>
@@ -28,10 +28,16 @@ button:focus{outline:0}button:focus-visible{outline:4px solid #ffd23f;outline-of
 h1,h2{font:400 60px/1 "Titan One","Comic Sans MS",sans-serif;font-size:16vmin;color:#fff;margin:0 0 12px;text-shadow:0 5px 0 #4a2412}
 .panel p{display:inline-block;margin:0 0 18px;padding:6px 18px;background:#fff;border-radius:20px}
 .go{display:block;pointer-events:auto;margin:0 auto;min-width:200px;padding:14px 34px;border-radius:26px;background:#d8232f;color:#fff;font:400 36px/1.1 "Titan One","Comic Sans MS",sans-serif;box-shadow:0 7px 0 #8d1019}
-.back{display:inline-block;pointer-events:auto;margin-top:20px;padding:8px 14px;color:#4a2412}
+.lvls{display:flex;flex-wrap:wrap;justify-content:center;width:290px;margin:20px auto 0;pointer-events:auto}
+.lvls button{position:relative;width:48px;height:48px;margin:5px;border-radius:50%;background:#fff;color:#4a2412;font:400 24px/48px "Titan One","Comic Sans MS",sans-serif;box-shadow:0 4px 0 #12706f}
+.lvls .hard{background:#ffb58a}.lvls .endless{width:auto;padding:0 22px;border-radius:24px;background:#1d3f7a;color:#fff}
+#lives{position:absolute;z-index:2;top:68px;right:10px;width:48px;text-align:center;pointer-events:none}#lives svg{display:block;width:30px;height:28px;margin:0 auto 3px}#lives .off{opacity:.25}
+#tank b{flex:1;font:400 30px/40px "Titan One","Comic Sans MS",sans-serif;text-align:center;white-space:nowrap}#tank.many i{width:10%;height:22px}
+.lvls .done{background:#ffd23f}.lvls svg{position:absolute;right:-7px;bottom:-7px;width:26px;height:24px}
+.back{display:inline-block;pointer-events:auto;margin-top:10px;padding:8px 14px;color:#4a2412}
 .go:active{transform:translateY(5px);box-shadow:0 2px 0 #8d1019}
 @media(min-width:700px) and (min-height:600px){h1,h2{font-size:104px}.panel p{font-size:26px}#tank{width:260px;margin-left:-130px}#tank i{height:46px}}
-@media(max-height:500px){#tank{width:330px;margin-left:-165px;flex-wrap:nowrap}#tank i{width:10%}h1,h2{font-size:52px;margin-bottom:6px}.panel{top:4%}.panel p{margin-bottom:8px}.back{margin-top:6px}.go{font-size:28px;padding:9px 28px}}
+@media(max-height:500px){#tank{width:330px;margin-left:-165px;flex-wrap:nowrap}#tank i{width:10%}#tank.many i{width:5%}#tank b{line-height:32px;font-size:24px}h1,h2{font-size:52px;margin-bottom:6px}.panel{top:4%}.panel p{margin-bottom:8px}.back{margin-top:0;padding:4px}.lvls{width:auto;margin-top:12px}.lvls button{width:44px;height:44px;line-height:44px;margin:0 4px}.go{font-size:28px;padding:9px 28px}}
 /* A fridge's browser counts the space behind its own toolbars as page, so stop short of the bottom on tall screens. */
 @media(orientation:portrait) and (min-width:600px){#stage{max-height:144vw}}
 </style></head><body>
@@ -43,17 +49,24 @@ h1,h2{font:400 60px/1 "Titan One","Comic Sans MS",sans-serif;font-size:16vmin;co
 <symbol id="splat" viewBox="-50 -20 100 40" overflow="visible"><path d="M-46 4c-4-10 12-8 14-13s16-1 20-6 14 5 22 1 10 8 20 7 18 6 14 12-20 3-28 7-20-2-28 1-28 2-34-9z" fill="#8a4b22"/><circle cx="-52" cy="-6" r="4" fill="#8a4b22"/><circle cx="52" cy="-9" r="5" fill="#8a4b22"/><path d="M-13-3l8 6m0-6l-8 6M7-3l8 6m0-6l-8 6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></symbol>
 <symbol id="puff" viewBox="-30 -30 60 60" overflow="visible"><path d="M-24 6c-10-14 6-22 12-18 4-14 24-12 24 0 14-2 18 16 8 22-4 14-20 12-24 6-8 6-20 2-20-10z" fill="#c9dd5a"/></symbol>
 <symbol id="gift" viewBox="0 0 60 60" overflow="visible"><path d="M8 26h44v29H8z" fill="#d8232f"/><path d="M5 17h50v11H5z" fill="#f0444f"/><path d="M25 17h10v38H25z" fill="#ffd23f"/><path d="M30 17C12 18 12 2 22 5q6 2 8 12 2-10 8-12c10-3 10 13-8 12z" fill="#ffd23f"/></symbol>
+<symbol id="up-big" viewBox="0 0 60 60"><path d="M12 20h36l-6 30H18z" fill="#ffd23f"/><path d="M9 14h42v8H9z" fill="#eda916"/><path d="M10 36H1m0 0l6-6m-6 6l6 6M50 36h9m0 0l-6-6m6 6l-6 6" fill="none" stroke="#d8232f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="up-magnet" viewBox="0 0 60 60"><path d="M15 12v20a15 15 0 0 0 30 0V12" fill="none" stroke="#d8232f" stroke-width="14"/><path d="M8 8h14v11H8zM38 8h14v11H38z" fill="#dfe9ee" stroke="#8fa3ad" stroke-width="2"/></symbol>
+<symbol id="up-beans" viewBox="0 0 60 60"><path d="M12 12h36v38q-18 9-36 0z" fill="#12a3b8"/><ellipse cx="30" cy="12" rx="18" ry="6" fill="#dfe9ee" stroke="#8fa3ad" stroke-width="2"/><g fill="#e2570f"><ellipse cx="22" cy="30" rx="7" ry="5" transform="rotate(-30 22 30)"/><ellipse cx="37" cy="33" rx="7" ry="5" transform="rotate(25 37 33)"/><ellipse cx="28" cy="43" rx="7" ry="5"/></g></symbol>
+<symbol id="up-roll" viewBox="0 0 60 60"><path d="M10 18h34v30q10 0 14 8H24q-14 0-14-8z" fill="#fff" stroke="#9fb6bd" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="27" cy="18" rx="17" ry="9" fill="#fff" stroke="#9fb6bd" stroke-width="2.5"/><ellipse cx="27" cy="18" rx="6" ry="3.500" fill="#b98a5e"/><path d="M12 38h32" stroke="#cfdde1" stroke-width="2.5" stroke-dasharray="4 4"/></symbol>
+<symbol id="sprout" viewBox="-32 -56 64 60"><circle cy="-26" r="27" fill="#4f9a2c"/><path d="M-26-30Q-6-60 2 0-24-2-26-30zM27-28Q12-56-4-52 22-30 4 1 26-6 27-28z" fill="#7cc244"/><path d="M-2-52Q4-24 0 0" fill="none" stroke="#c4e58c" stroke-width="3"/><path d="M-16-32l9 5m23-5l-9 5" stroke="#1d3a0c" stroke-width="4" stroke-linecap="round"/><circle cx="-10" cy="-22" r="4" fill="#1d3a0c"/><circle cx="10" cy="-22" r="4" fill="#1d3a0c"/><path d="M-9-7q9-9 18 0" fill="none" stroke="#1d3a0c" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="heart" viewBox="0 0 60 56"><path d="M30 52C4 34 2 20 6 12 12 0 26 4 30 14 34 4 48 0 54 12c4 8 2 22-24 40z" fill="#e3202f" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></symbol>
 </defs>
-<g id="bg"></g><g id="splats"></g><g id="santa"></g><g id="helper"></g><g id="deers"></g><g id="fall"></g><g id="elf"></g><g id="sleigh"></g><g id="fx"></g>
+<g id="bg"></g><g id="splats"></g><g id="paper"></g><g id="santa"></g><g id="helper"></g><g id="deers"></g><g id="fall"></g><g id="ups"></g><g id="elf"></g><g id="sleigh"></g><g id="fx"></g>
 </svg>
 <button class="top" id="home" aria-label="Back to the start" hidden><svg viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M6 10v10h12V10"/></svg></button>
 <button class="top" id="sound" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16 9q2 3 0 6M19 6q4 6 0 12"/><path class="off" d="M16 9l5 6M21 9l-5 6"/></svg></button>
 <div id="tank" aria-hidden="true" hidden></div>
-<div class="panel" id="start"><h1>Reindeer<br>poo patrol</h1><p>Catch the poo in the bucket!</p><button class="go" id="play">Play</button><a class="back" id="back" href="../../" hidden>Back to the dashboard</a></div>
+<div id="lives" aria-hidden="true" hidden></div>
+<div class="panel" id="start"><h1>Reindeer<br>poo patrol</h1><p>Catch the poo in the bucket!</p><button class="go" id="play">Play</button><div class="lvls" id="lvls"></div><a class="back" id="back" href="../../" hidden>Back to the dashboard</a></div>
 <div class="panel" id="end" hidden><h2 id="endt"></h2><p id="endp"></p><button class="go" id="next"></button></div>
 </div>
 <script>{
-const $=i=>document.getElementById(i),R=Math.random,TEN=10;
+const $=i=>document.getElementById(i),R=Math.random;
 const rand=(a,b)=>a+R()*(b-a),one=a=>a[R()*a.length|0],clampTo=(v,a,b)=>Math.max(a,Math.min(b,v));
 const put=(e,x,y,s,r,sx)=>e.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(r||0).toFixed(1)}) scale(${((s||1)*(sx||1)).toFixed(3)} ${(s||1).toFixed(3)})`);
 const add=(parent,html)=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=html;$(parent).appendChild(g);return g};
@@ -73,9 +86,9 @@ const DEER=`<g class="legs" stroke="#6d3d1a" stroke-width="13" stroke-linecap="r
 const elfBody=(coat,dark)=>`<path d="M-12-34V-8M12-34V-8" stroke="#fff" stroke-width="13"/><path d="M-12-34V-8M12-34V-8" stroke="#d8232f" stroke-width="13" stroke-dasharray="6 6"/>
 <path d="M-26 0q-10-16-2-14 8 4 22 2v12zM26 0q10-16 2-14-8 4-22 2v12z" fill="${dark}"/><path d="M-20-90h40l12 54q-32 14-64 0z" fill="${coat}"/><path d="M-28-56h56l3 10h-62z" fill="#4a2412"/><path d="M-7-58h14v14H-7z" fill="#ffd23f"/>`;
 const elfHead=`<path d="M-24-112l-30-14q6 26 28 26zM24-112l30-14q-6 26-28 26z" fill="#f0b088"/><circle cy="-112" r="29" fill="#ffcba4"/><circle cx="-10" cy="-114" r="4.500" fill="#2b1206"/><circle cx="10" cy="-114" r="4.500" fill="#2b1206"/><circle cy="-106" r="5" fill="#f0946e"/><circle cx="-19" cy="-103" r="5" fill="#ff9c86"/><circle cx="19" cy="-103" r="5" fill="#ff9c86"/>`;
-$('elf').innerHTML=elfBody('#1f9e4b','#12692f')+elfHead+`<path d="M-9-98q9 10 18 0z" fill="#8d1019"/><g id="pile"></g>
-<path d="M-54-200H54L42-134H-42z" fill="#ffd23f"/><path d="M18-200h36l-12 66H12z" fill="#eda916"/><path d="M-58-206H58v12H-58z" fill="#fff0b0"/><use xlink:href="#poo" x="-18" y="-186" width="36" height="34"/>
-<g fill="none" stroke="#1f9e4b" stroke-width="13" stroke-linecap="round"><path d="M-22-80Q-58-96-48-142M22-80Q58-96 48-142"/></g><circle cx="-48" cy="-145" r="9" fill="#ffcba4"/><circle cx="48" cy="-145" r="9" fill="#ffcba4"/>`;
+$('elf').innerHTML=elfBody('#1f9e4b','#12692f')+elfHead+`<path d="M-9-98q9 10 18 0z" fill="#8d1019"/><g id="bucket"><g id="pile"></g>
+<path d="M-54-200H54L42-134H-42z" fill="#ffd23f"/><path d="M18-200h36l-12 66H12z" fill="#eda916"/><path d="M-58-206H58v12H-58z" fill="#fff0b0"/><use xlink:href="#poo" x="-18" y="-186" width="36" height="34"/></g>
+<g fill="none" stroke="#1f9e4b" stroke-width="13" stroke-linecap="round"><path d="M-22-80Q-58-96-48-142M22-80Q58-96 48-142"/></g><circle cx="-48" cy="-145" r="9" fill="#ffcba4"/><circle cx="48" cy="-145" r="9" fill="#ffcba4"/><g id="badge"><circle cy="-62" r="27" fill="#fff"/><circle id="ring" cy="-62" r="27" fill="none" stroke="#ffd23f" stroke-width="7" transform="rotate(-90 0 -62)"/><use id="badgepic" x="-18" y="-80" width="36" height="36"/></g>`;
 $('helper').innerHTML=elfBody('#e2570f','#a03a05')+elfHead+`<path d="M-9-96q9-7 18 0" fill="none" stroke="#8d1019" stroke-width="4" stroke-linecap="round"/><path d="M-30-124q6-46 46-54 20-2 26 14-16-4-20 6l8 34q-30-14-60 0z" fill="#e2570f"/><circle cx="42" cy="-162" r="9" fill="#ffd23f"/><path d="M-31-122q31-14 62 0" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/>
 <g id="mop"><path d="M10-80L58-8" stroke="#9b6a3c" stroke-width="7" stroke-linecap="round"/><path d="M44-16l22-8 18 24H40z" fill="#fff" stroke="#c4d8dc" stroke-width="3"/></g><path d="M20-78L36-46M-20-78Q-2-50 28-54" fill="none" stroke="#e2570f" stroke-width="12" stroke-linecap="round"/>`;
 const SHEAD=`<circle cy="-138" r="31" fill="#ffcba4"/><path d="M-36-134q-6 62 36 66 42-4 36-66-12 18-36 12-24 6-36-12z" fill="#fff"/><path d="M-20-122q10-10 20 0 10-10 20 0-10 12-20 4-10 8-20-4z" fill="#e4eef0"/><circle cy="-130" r="7" fill="#f0946e"/><circle cx="-12" cy="-143" r="4" fill="#2b1206"/><circle cx="12" cy="-143" r="4" fill="#2b1206"/><path d="M-32-158q4-40 32-42t32 42z" fill="#d8232f"/><path d="M-34-158H34" stroke="#fff" stroke-width="14" stroke-linecap="round"/>`;
@@ -102,49 +115,100 @@ const parp=(len,base)=>{if(!sound||!ac)return;const t=ac.currentTime,o=ac.create
  w.type='square';w.frequency.setValueAtTime(rand(22,34),t);w.frequency.linearRampToValueAtTime(rand(9,16),t+len);wg.gain.value=b*.28;w.connect(wg);wg.connect(o.frequency);
  f.type='lowpass';f.frequency.value=950;f.Q.value=5;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.24,t+.03);g.gain.setValueAtTime(.24,t+len*.75);g.gain.linearRampToValueAtTime(.001,t+len);
  o.connect(f);f.connect(g);g.connect(ac.destination);o.start(t);w.start(t);o.stop(t+len);w.stop(t+len)};
+const boing=()=>{if(!sound||!ac)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(620,t+.22);g.gain.setValueAtTime(.2,t);g.gain.linearRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.3)};
 const splatNoise=()=>{if(!sound||!ac)return;const n=ac.sampleRate*.22|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(R()*2-1)*(1-i/n)*(1-i/n);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=700;g.gain.value=.6;s.connect(f);f.connect(g);g.connect(ac.destination);s.start()};
+
+// ---- levels. deer: how many; fall: seconds a poo takes; the rest are twists. look: sky, far hills, sun or moon, near snow
+const DAY=['#27b3b1','#8fdad6','#ffe98a','#e6f5f5'],NIGHT=['#1d3f7a','#4d74b3','#fff6d0','#dce6f7'],SUNSET=['#f0785a','#f9b48c','#ffe27a','#fdeee2'],ICE=['#5aa9d6','#b5daee','#f4fbff','#e3f1f8'],PINK=['#e8659a','#f6aac6','#fff0a8','#fdeaf1'];
+const LEVELS=[
+ {name:'Poo time!',tell:'Uh oh! The reindeer needs a poo! Slide the elf to catch it in the bucket.',deer:1,fall:2.8,look:DAY},
+ {name:'Two bottoms!',tell:'Now two reindeer need a poo!',deer:2,fall:2.6,look:SUNSET},
+ {name:'Giant poo!',tell:'Watch out! Giant poo!',deer:1,fall:2.8,big:1.9,look:NIGHT},
+ {name:'Windy poo!',tell:'It is very windy! The poo is wobbling!',deer:2,fall:2.9,wind:95,look:ICE},
+ {name:'Bouncy poo!',tell:'Bouncy poo! Boing!',deer:2,fall:2.4,bounce:true,look:PINK},
+ // from here on a missed poo costs a heart, and so does catching a sprout
+ {name:'Run, Santa, run!',tell:'These are the big kid levels! Every splat costs a heart!',deer:2,fall:2.1,santa:210,need:15,lives:5,look:DAY},
+ {name:'Yucky sprouts!',tell:'Do not catch the sprouts! Yuck!',deer:2,fall:2,sprouts:.3,need:15,lives:5,look:SUNSET},
+ {name:'Golden poo!',tell:'Fast golden poo! Quick!',deer:2,fall:1.6,gold:true,need:20,lives:5,look:NIGHT},
+ {name:'Poo storm!',tell:'A poo storm! Hold on to your bucket!',deer:3,fall:1.9,wind:110,sprouts:.2,need:20,lives:5,look:ICE},
+ {name:'Mega reindeer!',tell:'Oh my goodness! It is the mega reindeer!',deer:1,fall:1.7,mega:1.6,sprouts:.12,need:25,lives:5,look:PINK}];
+// endless mode is one past the last level: it speeds up and adds twists as the score climbs
+const ENDLESS=LEVELS.length+1,LOOKS=[DAY,SUNSET,NIGHT,ICE,PINK];
+const endless=()=>({name:'Endless poo!',tell:'Endless poo! How many can you catch?',deer:caught<8?1:caught<30?2:3,fall:Math.max(1.35,2.6-caught*.025),sprouts:caught<12?0:.2,wind:caught%40>=25?90:0,santa:caught>20?160:0,need:Infinity,lives:3,look:LOOKS[(caught/10|0)%5]});
+const now=()=>level===ENDLESS?endless():LEVELS[level-1],need=()=>now().need||10;
+let lives=0,lost=false,best=0;try{best=+localStorage.getItem('poo-best')||0}catch(e){}
+let done={};try{done=JSON.parse(localStorage.getItem('poo-levels'))||{}}catch(e){}
+// power-ups float down in bubbles; each lasts a few seconds
+const POWERS={big:{say:'Big bucket!',secs:10},magnet:{say:'Poo magnet!',secs:9},beans:{say:'Baked beans! Uh oh!',secs:7},roll:{say:'Loo roll trampoline!',secs:11}},KINDS=['big','beans','magnet','roll'];
+let ups=[],power=null,upWait=0,upNext=0;
 
 // ---- the world: W by H units, always at least 560 wide or 760 tall
 let W=560,H=1000,G=930,DY=250,mode='start',level=1,caught=0,dropped=0,time=0,launchT=0,pushed=false;
 const elf={x:280,to:280,sq:0},santa={x:120,to:400,ouch:0,poos:0,wait:0},helper={x:460,mop:0};
 let deers=[],poos=[],splats=[],fx=[];
-const scenery=()=>{let flakes='',trees='';for(let i=0;i<34;i++)flakes+=`<circle cx="${i*.618%1*W|0}" cy="${i*.414%1*H*.8|0}" r="${3+i%4}" fill="#fff" opacity=".75"/>`;
+const scenery=()=>{const[sky,far,sun,near]=now().look;$('stage').style.background=sky;let flakes='',trees='';for(let i=0;i<34;i++)flakes+=`<circle cx="${i*.618%1*W|0}" cy="${i*.414%1*H*.8|0}" r="${3+i%4}" fill="#fff" opacity=".75"/>`;
  const hz=G-190,k=Math.max(3,Math.round(W/150));for(let i=0;i<k;i++){const x=(i+.5)*W/k+(i%2?22:-18),s=1+(i*7%4)*.17;trees+=`<g transform="translate(${x.toFixed(0)} ${hz+28+(i%3)*14}) scale(${s})"><path d="M-7 0h14v16H-7z" fill="#6d3d1a"/><path d="M0-112L44-50H26L54 2H-54l28-52h-18z" fill="#127a5b"/><path d="M0-112l22 31q-10 9-22 0-12 9-22 0z" fill="#fff"/></g>`}
- $('bg').innerHTML=`<path d="M0 0h${W}v${H}H0z" fill="#27b3b1"/><circle cx="${W*.8}" cy="${DY+90}" r="96" fill="#ffe98a"/><path d="M0 ${hz-40}Q${W*.25} ${hz-130} ${W*.55} ${hz-20}T${W} ${hz-50}V${H}H0z" fill="#8fdad6"/>${flakes}${trees}<path d="M0 ${hz+30}Q${W*.3} ${hz-6} ${W*.6} ${hz+34}T${W} ${hz+20}V${H}H0z" fill="#fff"/><path d="M0 ${G-34}Q${W*.4} ${G-60} ${W} ${G-26}V${H}H0z" fill="#e6f5f5"/><path d="M0 ${G+14}Q${W*.5} ${G+2} ${W} ${G+16}V${H}H0z" fill="#fff"/>`};
+ $('bg').innerHTML=`<path d="M0 0h${W}v${H}H0z" fill="${sky}"/><circle cx="${W*.8}" cy="${DY+90}" r="96" fill="${sun}"/><path d="M0 ${hz-40}Q${W*.25} ${hz-130} ${W*.55} ${hz-20}T${W} ${hz-50}V${H}H0z" fill="${far}"/>${flakes}${trees}<path d="M0 ${hz+30}Q${W*.3} ${hz-6} ${W*.6} ${hz+34}T${W} ${hz+20}V${H}H0z" fill="#fff"/><path d="M0 ${G-34}Q${W*.4} ${G-60} ${W} ${G-26}V${H}H0z" fill="${near}"/><path d="M0 ${G+14}Q${W*.5} ${G+2} ${W} ${G+16}V${H}H0z" fill="#fff"/>`};
 const size=()=>{const w=$('stage').clientWidth||560,h=$('stage').clientHeight||1000;if(w<h){W=560;H=560*h/w}else{H=760;W=760*w/h}
  const tall=h<=500?50:(w>=700&&h>=600?112:88);G=H-44;DY=tall*H/h+130;$('pic').setAttribute('viewBox',`0 0 ${W} ${H}`);
  elf.x=elf.to=clampTo(elf.x,60,W-60);santa.x=clampTo(santa.x,80,W-80);helper.x=clampTo(helper.x,50,W-50);deers.forEach(d=>{d.x=clampTo(d.x,-100,W+100);d.to=clampTo(d.to,80,W-80)});scenery()};
 
 const pop=(x,y,html,life,vy,s)=>{const e=add('fx',html);fx.push({e,x,y,t:0,life,vx:rand(-14,14),vy,s:s||1,r:rand(-12,12)});put(e,x,y,.01)};
-const word=(x,y,t,c)=>pop(clampTo(x,110,W-110),y,`<text font-size="44" fill="${c||'#fff'}" stroke="#4a2412" stroke-width="9" stroke-linejoin="round" paint-order="stroke">${t}</text>`,1.3,-46);
+const word=(x,y,t,c)=>pop(clampTo(x,Math.max(110,t.length*14+16),W-Math.max(110,t.length*14+16)),y,`<text font-size="44" fill="${c||'#fff'}" stroke="#4a2412" stroke-width="9" stroke-linejoin="round" paint-order="stroke">${t}</text>`,1.3,-46);
 const puff=(x,y,s,vx)=>{pop(x,y,'<use xlink:href="#puff" x="-30" y="-30" width="60" height="60"/>',1.1,-18,s);fx[fx.length-1].vx=vx||rand(-30,30)};
 
 const newDeer=i=>{const g=add('deers',DEER),q=c=>g.querySelector(c),d={g,i,legs:Array.from(g.querySelectorAll('.legs path')),tail:q('.tail'),calm:q('.calm'),push:q('.push'),x:i%2?W+120:-120,to:0,dir:1,st:'go',t:0,wob:R()*6};aim(d);d.push.style.display='none';return d};
-const aim=d=>{const near=clampTo(d.x,80,W-80);let x=R()<.3?santa.x:near+one([-1,1])*rand(130,430);if(x<80||x>W-80)x=rand(90,W-90);d.to=x;d.st='go';d.dir=d.to+58*(d.to>d.x?1:-1)>d.x?1:-1;
+const L0=d=>power&&power.k==='beans'?250:430;
+const aim=d=>{const near=clampTo(d.x,80,W-80);let x=R()<.3?santa.x:near+one([-1,1])*rand(130,L0(d));if(x<80||x>W-80)x=rand(90,W-90);d.to=x;d.st='go';d.dir=d.to>d.x?1:-1;
  d.calm.style.display='';d.push.style.display='none'};
 const squeeze=d=>{d.st='push';d.t=0;d.calm.style.display='none';d.push.style.display=''};
-const letGo=d=>{const x=clampTo(d.x-d.dir*58,40,W-40),y=deerY(d)+24,gold=++dropped%5===0,e=add('fall',use(gold?'gold':'poo',gold?84:70));put(e,x,y);
- poos.push({e,x,y,gold,v:(G-200-DY)/[2.7,2.3,2][level-1],r:0});if(mode==='play')parp(gold?1.1:rand(.25,.75));word(x-d.dir*46,y-6,one(['Parp!','Toot!','Pffft!','Plop!']),'#e8f59a');puff(x-d.dir*30,y-14,.8,-d.dir*50);d.st='phew';d.t=0;d.calm.style.display='';d.push.style.display='none'};
-const deerY=d=>(mode==='start'&&W<=560?Math.max(DY,H*.47):DY)+[0,66,30][d.i]+Math.sin(time*3+d.wob)*7;
+const letGo=d=>{const L=now(),k=L.mega||1,x=clampTo(d.x-d.dir*58*k,40,W-40),y=deerY(d)+24*k,v=(G-200-DY)/L.fall;let gold=false;
+ for(let i=0;i<(L.mega?3:1);i++){const sprout=mode==='play'&&R()<(L.sprouts||0);gold=!sprout&&(L.gold||++dropped%5===0);const e=add('fall',use(sprout?'sprout':gold?'gold':'poo',(gold?84:70)*(L.big||1))),px=L.mega?clampTo(x+(i-1)*150,40,W-40):x;put(e,px,y-i*110,i?.01:1);poos.push({e,x:px,x0:px,y:y-i*110,top:y,gold,sprout,v,r:i,t:0,bounced:0})}
+ if(mode==='play')parp(gold?1.1:rand(.25,.75));word(x-d.dir*46,y-6,one(['Parp!','Toot!','Pffft!','Plop!']),'#e8f59a');puff(x-d.dir*30,y-14,.8,-d.dir*50);d.st='phew';d.t=0;d.calm.style.display='';d.push.style.display='none'};
+const deerY=d=>(mode==='start'&&W<=560?Math.max(DY,H*.56):DY+(now().mega?64:0))+[0,66,30][d.i]+Math.sin(time*3+d.wob)*7;
 
-const tank=()=>{let h='';for(let i=0;i<TEN;i++)h+=`<i class="${i<caught?'on':''}"><svg viewBox="-34 -58 68 64"><use xlink:href="#poo" x="-32" y="-56" width="64" height="60"/></svg></i>`;$('tank').innerHTML=h;
+const tank=()=>{let h='';if(level===ENDLESS)h=`<b>${caught}${best?` / best ${best}`:''}</b>`;else for(let i=0;i<need();i++)h+=`<i class="${i<caught?'on':''}"><svg viewBox="-34 -58 68 64"><use xlink:href="#poo" x="-32" y="-56" width="64" height="60"/></svg></i>`;$('tank').innerHTML=h;$('tank').className=need()>10?'many':'';
  $('pile').innerHTML=[[-24,-196],[22,-196],[0,-204],[-34,-214],[32,-216],[-10,-232],[14,-236],[0,-254],[-22,-246],[4,-276]].slice(0,caught).map(p=>`<use xlink:href="#poo" x="${p[0]-22}" y="${p[1]-36}" width="44" height="42"/>`).join('')};
-const clearAll=()=>{[deers.map(d=>d.g),poos.map(p=>p.e),splats.map(s=>s.e),fx.map(f=>f.e)].forEach(l=>l.forEach(drop));deers=[];poos=[];splats=[];fx=[];santa.poos=0;santa.ouch=0;$('hat').innerHTML=''};
-const show=m=>{mode=m;$('start').hidden=m!=='start';$('end').hidden=m!=='end';$('home').hidden=m==='start';$('tank').hidden=m!=='play';
+const hearts=()=>{let h='';for(let i=0;i<(now().lives||0);i++)h+=`<svg class="${i<lives?'':'off'}"><use xlink:href="#heart" width="30" height="28"/></svg>`;$('lives').innerHTML=h};
+const hurt=()=>{if(mode!=='play'||!now().lives)return;lives--;hearts();if(lives<=0)lost=true};
+const clearAll=()=>{[deers.map(d=>d.g),poos.map(p=>p.e),splats.map(s=>s.e),fx.map(f=>f.e)].forEach(l=>l.forEach(drop));deers=[];poos=[];splats=[];fx=[];santa.poos=0;santa.ouch=0;$('hat').innerHTML='';lose(ups);ups=[];endPower()};
+const show=m=>{mode=m;$('start').hidden=m!=='start';$('end').hidden=m!=='end';$('home').hidden=m==='start';$('tank').hidden=$('lives').hidden=m!=='play';
  $('sleigh').style.display=m==='launch'?'':'none';$('elf').style.display=$('helper').style.display=m==='end'||m==='launch'?'none':'';$('santa').style.display=m==='launch'?'none':''};
-const herd=()=>{for(let i=0;i<level;i++)deers.push(newDeer(i))};
-const begin=l=>{wake();level=l;caught=dropped=0;clearAll();tank();herd();show('play');say(l===1?'Uh oh! The reindeer needs a poo! Slide the elf to catch it in the bucket.':`Uh oh! Now ${l===2?'two':'three'} reindeer need a poo!`)};
-const home=()=>{if(synth)synth.cancel();level=1;caught=dropped=0;clearAll();tank();herd();show('start')};
+const herd=()=>{for(let i=0;i<now().deer;i++)deers.push(newDeer(i))};
+const begin=l=>{wake();level=l;caught=dropped=0;lost=false;clearAll();scenery();lives=now().lives||0;tank();hearts();herd();show('play');upWait=5;upNext=l-1;say(l===ENDLESS?now().tell:`Level ${l}. ${now().tell}`);
+ pop(W/2,H*.46,`<g fill="#fff" stroke="#4a2412" stroke-width="11" stroke-linejoin="round" paint-order="stroke"><text font-size="40" y="-58">${l===ENDLESS?'Get ready':'Level '+l}</text><text font-size="58" fill="#ffd23f">${now().name}</text></g>`,2.6,-6);fx[0].r=0;fx[0].vx=0};
+const home=()=>{if(synth)synth.cancel();level=1;caught=dropped=0;clearAll();scenery();tank();herd();drawLevels();show('start')};
 
 const catchIt=p=>{elf.sq=1;if(mode!=='play'){return}
- caught++;tank();note(330+caught*45,0,.25);note(495+caught*45,.08,.3);if(p.gold){[880,1108,1318].forEach((f,i)=>note(f,.1+i*.09,.35));word(p.x,G-290,'Golden poo!','#ffd23f')}else word(p.x,G-290,String(caught),'#ffd23f');
- if(caught<TEN)say(p.gold?`${caught}! A golden poo!`:String(caught));else{say('Ten! The poo tank is full! Three, two, one!');launch()}};
-const onSanta=()=>{santa.poos=Math.min(3,santa.poos+1);santa.ouch=2.6;$('hat').innerHTML=[0,1,2].slice(0,santa.poos).map(i=>`<use xlink:href="#poo" x="${-26+i*3}" y="${-250-i*34}" width="${54-i*6}" height="${50-i*6}"/>`).join('');
+ if(p.sprout){word(p.x,G-290,one(['Yuck!','Sprout!','Bleurgh!']),'#b6f06a');parp(.5,60);say('Yuck! A sprout!');hurt();return}
+ caught++;if(level===ENDLESS){if(caught>best)best=caught;if(caught%10===0)scenery();if(deers.length<now().deer)deers.push(newDeer(deers.length))}tank();const hi=caught%20*32;note(330+hi,0,.25);note(495+hi,.08,.3);if(p.gold){[880,1108,1318].forEach((f,i)=>note(f,.1+i*.09,.35));word(p.x,G-290,'Golden poo!','#ffd23f')}else word(p.x,G-290,String(caught),'#ffd23f');
+ if(caught<need())say(p.gold?`${caught}! A golden poo!`:String(caught));else{say(`${caught}! The poo tank is full! Three, two, one!`);launch()}};
+const onSanta=()=>{santa.poos=Math.min(3,santa.poos+1);santa.ouch=2.6;hurt();$('hat').innerHTML=[0,1,2].slice(0,santa.poos).map(i=>`<use xlink:href="#poo" x="${-26+i*3}" y="${-250-i*34}" width="${54-i*6}" height="${50-i*6}"/>`).join('');
  word(santa.x,G-270-santa.poos*24,one(['Oh no ho ho!','Not my hat!','Poo-ey!']),'#fff');if(mode==='play'){splatNoise();say(one(['Oh no ho ho!','Hey! Not my hat!','Poo-ey! Ho ho ho!']))}};
-const onSnow=p=>{const e=add('splats','<use xlink:href="#splat" x="-50" y="-20" width="100" height="40"/>');splats.push({e,x:p.x,y:G-6,t:0});if(splats.length>6)drop(splats.shift().e);if(mode==='play')splatNoise();word(p.x,G-60,'Splat!')};
+const onSnow=p=>{if(p.sprout)return;hurt();const e=add('splats','<use xlink:href="#splat" x="-50" y="-20" width="100" height="40"/>');splats.push({e,x:p.x,y:G-6,t:0});if(splats.length>6)drop(splats.shift().e);if(mode==='play')splatNoise();word(p.x,G-60,'Splat!')};
 const launch=()=>{clearAll();launchT=0;pushed=false;show('launch');elf.to=60};
-const landed=()=>{show('end');const last=level===3;$('endt').innerHTML=last?'Poo<br>champion!':'Poo power!';$('endp').textContent=last?'You saved Christmas, with poo!':'Santa’s sleigh runs on poo!';$('next').textContent=last?'Play again':'More poo!';
- [523,659,784,1047].forEach((f,i)=>note(f,i*.13,.5));say(last?'You are the poo champion! You saved Christmas, with poo!':'Poo power! Do you want more poo?')};
+const save=()=>{try{localStorage.setItem('poo-levels',JSON.stringify(done));localStorage.setItem('poo-best',best)}catch(e){}};
+let after=1;
+const oops=()=>{const end=level===ENDLESS,n=caught;clearAll();show('end');santa.poos=2;santa.ouch=0;onSanta();parp(1.4,65);after=level;save();
+ $('endt').textContent=end?`${n} ${n===1?'poo':'poos'}!`:'Oh poo!';$('endp').textContent=end?(n>=best&&n?'That’s your best ever!':`Your best is ${best}`):`So close! You caught ${n} of ${need()}`;$('next').textContent='Try again';
+ say(end?`You caught ${n}! ${n>=best&&n?'That is your best ever!':'Can you beat your best?'}`:'Oh poo! So close! Try again!')};
+const landed=()=>{show('end');const last=level===LEVELS.length;done[level]=1;save();after=level+1;$('endt').innerHTML=last?'Poo<br>champion!':'Poo power!';$('endp').textContent=last?'You saved Christmas, with poo!':`Level ${level} done!`;$('next').textContent=last?'Endless poo':'Next level';
+ [523,659,784,1047].forEach((f,i)=>note(f,i*.13,.5));say(last?'You are the poo champion! You saved Christmas, with poo!':`Poo power! Level ${level} done!`)};
+
+const lose=l=>l.forEach(u=>drop(u.e));
+const endPower=()=>{power=null;$('badge').style.display='none';$('paper').innerHTML='';$('bucket').removeAttribute('transform')};
+const startPower=u=>{endPower();const k=u.k;power={k,t:POWERS[k].secs};$('badge').style.display='';$('badgepic').setAttribute('xlink:href','#up-'+k);$('badgepic').setAttributeNS('http://www.w3.org/1999/xlink','xlink:href','#up-'+k);
+ [523,659,784,1047].forEach((f,i)=>note(f,i*.07,.25));say(POWERS[k].say);word(u.x,G-320,POWERS[k].say.split('! ')[0].replace(/!?$/,'!'),'#ffd23f');
+ if(k==='big')$('bucket').setAttribute('transform','scale(1.7 1)');
+ if(k==='roll'){let h='';for(let x=8;x<W;x+=46)h+=`<path d="M${x} ${G-26}v30" stroke="#d999ad" stroke-width="3" stroke-dasharray="5 5"/>`;$('paper').innerHTML=`<path d="M-9 ${G-26}H${W+9}v30H-9z" fill="#ffd9e4" stroke="#d999ad" stroke-width="3"/>${h}`}};
+const sendUp=()=>{const k=KINDS[upNext++%KINDS.length],x=clampTo(elf.x+one([-1,1])*rand(90,260),70,W-70),e=add('ups',`<circle r="50" fill="#fff" opacity=".45"/><circle r="50" fill="none" stroke="#fff" stroke-width="5"/><path d="M-32-20q8-16 22-20" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><use xlink:href="#up-${k}" x="-31" y="-31" width="62" height="62"/>`);put(e,x,-60);ups.push({e,k,x,y:-60})};
+const reach=()=>power&&power.k==='big'?122:76;
+const powers=dt=>{
+ if(mode==='play'){upWait-=dt;if(upWait<0&&!ups.length&&!power){sendUp();upWait=rand(5,8)}}
+ ups=ups.filter(u=>{const was=u.y,rim=G-182;u.y+=dt*(G/4.2);u.x=clampTo(u.x+Math.sin(time*2.4)*dt*40,55,W-55);put(u.e,u.x,u.y,1,Math.sin(time*3)*9);
+  const got=u.hit||(was<rim&&u.y>=rim&&Math.abs(u.x-elf.x)<reach()+24);if(got)startPower(u);if(got||u.y>G-30){puff(u.x,u.y,.5);drop(u.e);return false}return true});
+ if(power){power.t-=dt;const c=170,left=Math.max(0,power.t/POWERS[power.k].secs);$('ring').setAttribute('stroke-dasharray',`${(c*left).toFixed(0)} 400`);if(power.t<=0)endPower()}};
+const drawLevels=()=>{$('lvls').innerHTML=LEVELS.map((l,i)=>`<button data-l="${i+1}" class="${done[i+1]?'done':l.lives?'hard':''}" aria-label="Level ${i+1}, ${l.name}${done[i+1]?' Done':''}">${i+1}${done[i+1]?'<svg viewBox="-34 -58 68 64"><use xlink:href="#poo" x="-32" y="-56" width="64" height="60"/></svg>':''}</button>`).join('')+`<button class="endless" data-l="${ENDLESS}">Endless poo${best?': best '+best:''}</button>`};
 
 // ---- one frame
 const step=dt=>{time+=dt;
@@ -152,23 +216,29 @@ const step=dt=>{time+=dt;
  elf.to=clampTo(elf.to,60,W-60);const dx=elf.to-elf.x;elf.x+=dx*Math.min(1,dt*(mode==='start'?3:14));elf.sq=Math.max(0,elf.sq-dt*4);
  put($('elf'),elf.x,G+18-Math.abs(Math.sin(time*14))*Math.min(8,Math.abs(dx)*.2),1-elf.sq*.09,clampTo(dx*.06,-9,9));
  if(santa.ouch>0){santa.ouch-=dt;put($('santa'),santa.x+Math.sin(time*30)*4,G-14,1.05,Math.sin(time*22)*5);if(santa.ouch<=0){santa.poos=0;$('hat').innerHTML=''}}
- else{const s=santa.to-santa.x;if(Math.abs(s)<4){santa.wait-=dt;if(santa.wait<0){santa.to=rand(80,W-80);santa.wait=rand(.4,1.6)}}else santa.x+=Math.sign(s)*dt*52;put($('santa'),santa.x,G-14,1.05,Math.abs(s)<4?0:Math.sin(time*8)*4)}
+ else{const s=santa.to-santa.x;if(Math.abs(s)<4){santa.wait-=dt;if(santa.wait<0){santa.to=rand(80,W-80);santa.wait=rand(.4,1.6)}}else santa.x+=Math.sign(s)*dt*(now().santa||52);put($('santa'),santa.x,G-14,1.05,Math.abs(s)<4?0:Math.sin(time*8)*4)}
  const job=splats.find(s=>s.t>.7);let hop=0;if(job){const s=job.x-46-helper.x;if(Math.abs(s)>5){helper.x+=Math.sign(s)*dt*230;hop=1}else{helper.mop+=dt;if(helper.mop>.8){helper.mop=0;drop(job.e);splats.splice(splats.indexOf(job),1)}}}
  put($('helper'),helper.x,G+2-hop*Math.abs(Math.sin(time*13))*12,.86,0);$('mop').setAttribute('transform',`rotate(${helper.mop?Math.sin(time*24)*11:0} 10 -80)`);
  splats.forEach(s=>{s.t+=dt;put(s.e,s.x,s.y,Math.min(1,s.t*7))});
- deers.forEach(d=>{const y=deerY(d);d.t+=dt;let r=0,sh=0;const sp=[150,170,185][level-1];
-  if(d.st==='go'){const goal=d.to+d.dir*58,s=goal-d.x;if(s*d.dir<=sp*dt){squeeze(d)}else d.x+=d.dir*sp*dt}
-  else if(d.st==='push'){r=-9*d.dir;sh=Math.sin(time*55)*3.5;if(d.t>.95)letGo(d)}
-  else if(d.t>.6)aim(d);
+ deers.forEach(d=>{const y=deerY(d);d.t+=dt;let r=0,sh=0;const L=now(),beans=power&&power.k==='beans',sp=(145+level*5)*(beans?2:1);
+  if(d.st==='go'){const goal=d.to+d.dir*58*(L.mega||1),s=goal-d.x;if(s*d.dir<=sp*dt){squeeze(d)}else d.x+=d.dir*sp*dt}
+  else if(d.st==='push'){r=-9*d.dir;sh=Math.sin(time*55)*3.5;if(d.t>(beans?.4:.95))letGo(d)}
+  else if(d.t>(beans?.2:.6))aim(d);
   d.legs.forEach((l,i)=>l.setAttribute('transform',`rotate(${d.st==='go'?(Math.sin(time*11+i*1.7)*20).toFixed(1):d.st==='push'?(i<2?-14:-22):0} ${[-38,-20,26,42][i]} 22)`));
-  d.tail.setAttribute('transform',`rotate(${d.st==='push'?55:Math.sin(time*9)*10} -54 -8)`);put(d.g,d.x+sh,y,1,r,d.dir)});
- poos=poos.filter(p=>{if(mode==='launch')return false;const was=p.y;p.y+=p.v*dt;p.r+=dt*4;put(p.e,p.x,p.y,1,Math.sin(p.r)*11);const rim=G-182;let gone=false;
-  if(was<rim&&p.y>=rim&&Math.abs(p.x-elf.x)<76){gone=true;catchIt(p)}
-  else if(was<G-215&&p.y>=G-215&&Math.abs(p.x-santa.x)<44&&Math.abs(p.x-elf.x)>=76){gone=true;onSanta()}
+  d.tail.setAttribute('transform',`rotate(${d.st==='push'?55:Math.sin(time*9)*10} -54 -8)`);put(d.g,d.x+sh,y,L.mega||1,r,d.dir)});
+ poos=poos.filter(p=>{if(mode==='launch')return false;const was=p.y,L=now();p.t+=dt;if(p.bounced)p.v+=760*dt;p.y+=p.v*dt;p.r+=dt*4;
+  if(p.bounced)p.x+=clampTo(elf.x-p.x,-1,1)*dt*70;else if(L.wind&&mode==='play')p.x=clampTo(p.x+Math.cos(p.t*2.2)*L.wind*2*dt,40,W-40);
+  if(power&&power.k==='magnet'&&!p.sprout&&p.y>p.top+40)p.x+=(elf.x-p.x)*Math.min(1,dt*3.2);
+  put(p.e,p.x,p.y,p.y<p.top?.01:1,Math.sin(p.r)*11);const rim=G-182;let gone=false;
+  if(was<rim&&p.y>=rim&&Math.abs(p.x-elf.x)<(p.sprout?62:reach()+(L.big?18:0))){gone=true;catchIt(p)}
+  else if(was<G-215&&p.y>=G-215&&!p.sprout&&Math.abs(p.x-santa.x)<44&&Math.abs(p.x-elf.x)>=reach()){gone=true;onSanta()}
+  else if(p.y>G-22&&p.v>0&&!p.sprout&&((power&&power.k==='roll')||(L.bounce&&mode==='play'&&p.bounced<2))){p.bounced++;p.y=G-24;p.v=-640;boing();word(p.x,G-60,'Boing!')}
   else if(p.y>G-6){gone=true;onSnow(p)}
   if(gone)drop(p.e);return !gone});
  if(mode==='launch')poos=[]; // the tenth catch has already cleared the screen
+ if(lost){lost=false;oops()}
  fx=fx.filter(f=>{f.t+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.g)f.vy+=f.g*dt;put(f.e,f.x,f.y,Math.max(.01,f.s*Math.min(1,f.t*8)),f.r);f.e.setAttribute('opacity',Math.max(0,Math.min(1,(f.life-f.t)*3)).toFixed(2));if(f.t<f.life)return true;drop(f.e);return false});
+ powers(dt);
  if(mode==='launch')fly(dt)};
 let nextPuff=0;
 const fly=dt=>{launchT+=dt;const t=launchT,s=Math.min(1,W/760),x0=W*.33,u=Math.max(0,t-3.6);nextPuff-=dt;let x=x0,y=G-30,r=0;
@@ -182,12 +252,13 @@ const fly=dt=>{launchT+=dt;const t=launchT,s=Math.min(1,W/760),x0=W*.33,u=Math.m
 const at=e=>{const b=$('pic').getBoundingClientRect(),p=e.touches?e.touches[0]:e;return[(p.clientX-b.left)*W/b.width,(p.clientY-b.top)*H/b.height]};
 let held=false;
 const down=e=>{if(e.cancelable)e.preventDefault();wake();held=true;if(mode!=='play')return;const p=at(e);elf.to=p[0];
- const d=deers.find(d=>d.st==='go'&&Math.abs(d.x-p[0])<95&&Math.abs(deerY(d)-p[1])<95);if(d&&poos.length<4)squeeze(d)}; // tap a reindeer and it has to go right now
+ const u=ups.find(u=>Math.abs(u.x-p[0])<70&&Math.abs(u.y-p[1])<70);if(u){u.hit=true;return} // popping a bubble with a finger works too
+ const d=deers.find(d=>d.st==='go'&&Math.abs(d.x-p[0])<95*(now().mega||1)&&Math.abs(deerY(d)-p[1])<95*(now().mega||1));if(d&&poos.length<5)squeeze(d)}; // tap a reindeer and it has to go right now
 const move=e=>{if(mode==='play'&&(held||!e.touches)){if(e.cancelable)e.preventDefault();elf.to=at(e)[0]}};
 const pic=$('pic');pic.addEventListener('touchstart',down,{passive:false});pic.addEventListener('touchmove',move,{passive:false});pic.addEventListener('mousedown',down);pic.addEventListener('mousemove',move);
 addEventListener('touchend',()=>{held=false;wake()});addEventListener('mouseup',()=>{held=false});
 addEventListener('keydown',e=>{if(mode==='play'&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();elf.to=elf.x+(e.key==='ArrowLeft'?-130:130)}});
-$('play').addEventListener('click',()=>begin(1));$('next').addEventListener('click',()=>begin(level%3+1));$('home').addEventListener('click',home);
+$('play').addEventListener('click',()=>{let l=1;while(done[l]&&l<LEVELS.length)l++;begin(done[l]?ENDLESS:l)});$('lvls').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)begin(+b.dataset.l)});$('next').addEventListener('click',()=>begin(after));$('home').addEventListener('click',home);
 const showSound=()=>$('sound').setAttribute('aria-pressed',String(sound));
 $('sound').addEventListener('click',()=>{sound=!sound;try{localStorage.setItem('xmas-sound',sound?'on':'off')}catch(e){}if(!sound&&synth)synth.cancel();wake();showSound();if(sound)parp(.4)});
 addEventListener('resize',size);

@@ -55,11 +55,6 @@ export interface DataSource {
   runs(): Promise<RunWeek[]>;
   /** Replaces the whole running plan. No weeks removes it. */
   saveRuns(weeks: RunWeek[]): Promise<void>;
-  /** Saved copies of the Christmas dinner timer, normally one (see dinner.ts). */
-  dinner(): Promise<string[]>;
-  saveDinner(text: string): Promise<void>;
-  /** Names the family for dinner notifications; null when there's no shared account. */
-  dinnerHome(): Promise<string | null>;
   /** The family's locked Octopus login, or null if energy isn't set up (see energy.svelte.ts). */
   energyBox(): Promise<string | null>;
   /** Null removes it. */

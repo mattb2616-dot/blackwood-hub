@@ -14,11 +14,11 @@ ALEXA_SKILL_ID = "amzn1.ask.skill.d0b56cfa-9197-49c6-b94b-0098cb6088e8"
 #   GOOGLE_CLIENT_SECRET  from the Google Cloud client
 #   ENC_KEY               random key that locks each device's saved Google key; made once, on first deploy
 
-# Oven timer notifications (src/reminders.ts). The SQLite kind is the one on Cloudflare's free plan.
-[[durable_objects.bindings]]
-name = "REMINDERS"
-class_name = "Reminders"
-
+# The Christmas 2026 oven timer kept its reminders in a Durable Object. v2 deletes it and what it stored.
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Reminders"]
+
+[[migrations]]
+tag = "v2"
+deleted_classes = ["Reminders"]

@@ -92,17 +92,6 @@ export class SampleSource implements DataSource {
     this.plan = weeks;
   }
 
-  /** Without Google the dinner timer is only kept on this screen, by dinner.svelte.ts. */
-  async dinner() {
-    return [];
-  }
-
-  async saveDinner() {}
-
-  async dinnerHome() {
-    return null;
-  }
-
   /** Energy needs a signed-in family account. */
   async energyBox() {
     return null;

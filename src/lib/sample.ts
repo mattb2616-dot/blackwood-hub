@@ -20,14 +20,17 @@ const EVENTS: [number, string, string, string][] = [
   [0, '19:00', 'Five-a-side', 'matt'],
   [1, '09:30', 'Parkrun', 'matt'],
   [1, '13:00', "Lunch at Nan's", 'family'],
-  [2, 'all', 'Bin day', 'family'],
+  [1, 'all', 'Green bin collection', 'family'],
   [2, '18:00', 'Football practice', 'kids'],
   [3, '12:30', 'Work lunch', 'partner'],
   [3, '19:30', 'Book club', 'partner'],
   [4, '15:15', 'Parents evening', 'family'],
   [5, '17:00', 'Brownies', 'kids'],
   [6, '10:00', 'Car MOT', 'matt'],
-  [6, '14:00', 'Birthday party', 'kids']
+  [6, '14:00', 'Birthday party', 'kids'],
+  [3, 'all', 'Grey bin collection', 'family'],
+  [8, 'all', 'Brown bin collection', 'family'],
+  [15, 'all', 'Blue bin collection', 'family']
 ];
 
 const START_LISTS: Record<ListKind, ListItem[]> = {

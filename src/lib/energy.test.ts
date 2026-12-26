@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { changeText, dayCost, fuelNote, lastWeek, weekChange, type Energy, type EnergyDay } from './energy.svelte';
+import { changeText, dayCost, fuelNote, lastWeek, meterLines, weekChange, type Energy, type EnergyDay } from './energy.svelte';
 
 const day = (i: number, e: number | null, g: number | null = null): EnergyDay => ({
   date: `2026-12-${String(i).padStart(2, '0')}`,
@@ -33,9 +33,20 @@ describe('energy tile sums', () => {
   });
 
   it('says where gas has got to', () => {
-    const e = (gas: Energy['gas']): Energy => ({ days: [], electricity: { meter: true, latest: null }, gas });
-    expect(fuelNote('gas', e({ meter: false, latest: null }))).toContain('no meter on this Octopus account');
-    expect(fuelNote('gas', e({ meter: true, latest: null }))).toContain('no half-hourly readings');
-    expect(fuelNote('gas', e({ meter: true, latest: '2026-12-25' }))).toContain('Friday 25 December');
+    const e = (gas: Energy['gas']): Energy => ({ days: [], electricity: { meter: true, latest: null, meters: [] }, gas });
+    expect(fuelNote('gas', e({ meter: false, latest: null, meters: [] }))).toContain('no meter on this Octopus account');
+    expect(fuelNote('gas', e({ meter: true, latest: null, meters: [] }))).toContain('no half-hourly readings');
+    expect(fuelNote('gas', e({ meter: true, latest: '2026-12-25', meters: [] }))).toContain('Friday 25 December');
+  });
+
+  it('says when readings have stopped, and lists each meter', () => {
+    const e: Energy = {
+      days: [day(25, 100)],
+      electricity: { meter: true, latest: '2026-12-25', meters: [] },
+      gas: { meter: true, latest: '2026-12-13', meters: [{ ending: '0001', latest: '2026-12-13' }, { ending: '0002', latest: null }] }
+    };
+    expect(fuelNote('gas', e)).toBe('Gas: no new readings since Sunday 13 December.');
+    expect(fuelNote('electricity', e)).toContain('readings are arriving');
+    expect(meterLines('gas', e)).toEqual(['Gas meter ending 0001: last reading Sunday 13 December', 'Gas meter ending 0002: no readings in the last two weeks']);
   });
 });

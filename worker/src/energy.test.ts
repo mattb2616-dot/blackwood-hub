@@ -59,8 +59,8 @@ describe('readEnergy', () => {
     expect(r.days).toHaveLength(18);
     expect(r.days.at(-1)).toEqual({ date: '2026-12-25', electricity: null, gas: null }); // only half the day is in
     expect(r.days.at(-2)).toEqual({ date: '2026-12-24', electricity: { kwh: 12, pence: 350 }, gas: null });
-    expect(r.electricity).toEqual({ meter: true, latest: '2026-12-25' });
-    expect(r.gas).toEqual({ meter: false, latest: null });
+    expect(r.electricity).toEqual({ meter: true, latest: '2026-12-25', meters: [{ ending: 'E1', latest: '2026-12-25' }] });
+    expect(r.gas).toEqual({ meter: false, latest: null, meters: [] });
     const urls = f.mock.calls.map((c) => c[0]);
     expect(urls.some((u) => u.includes('/222/') || u.includes('/old/'))).toBe(false);
     expect(urls.every((u) => u.startsWith('https://api.oegb-kraken.energy/v1/'))).toBe(true);
@@ -76,7 +76,14 @@ describe('readEnergy', () => {
 
   it('notices a gas meter that has sent nothing yet', async () => {
     octopus({ '/accounts/': account([{ mprn: '333', meters: [{ serial_number: 'G1' }], agreements: agreement(G) }]), ...prices });
-    expect((await readEnergy(login, NOW)).gas).toEqual({ meter: true, latest: null });
+    expect((await readEnergy(login, NOW)).gas).toEqual({ meter: true, latest: null, meters: [{ ending: 'G1', latest: null }] });
+  });
+
+  it('reads both meters after a swap and says when each last sent', async () => {
+    const gas = [{ mprn: '333', meters: [{ serial_number: 'OLD0001' }, { serial_number: 'NEW0002' }], agreements: agreement(G) }];
+    octopus({ '/accounts/': account(gas), '/OLD0001/': { results: readings('2026-12-09T00:00:00Z', '2026-12-14T00:00:00Z', 0.1) }, ...prices });
+    const r = await readEnergy(login, NOW);
+    expect(r.gas).toEqual({ meter: true, latest: '2026-12-13', meters: [{ ending: '0001', latest: '2026-12-13' }, { ending: '0002', latest: null }] });
   });
 
   it('gives energy without a cost when the tariff has no public price', async () => {

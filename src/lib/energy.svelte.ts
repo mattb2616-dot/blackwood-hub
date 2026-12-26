@@ -66,8 +66,19 @@ export function fuelNote(fuel: Fuel, e: Energy): string {
   const s = e[fuel];
   if (!s.meter) return `${name}: no meter on this Octopus account yet.`;
   if (!s.latest) return `${name}: the meter is on your account, but no half-hourly readings have arrived in the last two weeks.`;
-  const day = localDate(s.latest).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-  return `${name}: readings are arriving, the latest from ${day}.`;
+  // Readings normally turn up a day or two late. Longer than that, they've stopped.
+  const newest = e.days[e.days.length - 1]?.date ?? s.latest;
+  const late = localDate(newest).getTime() - localDate(s.latest).getTime() > 3 * 86_400_000;
+  return `${name}: ${late ? 'no new readings since' : 'readings are arriving, the latest from'} ${longDay(s.latest)}.`;
+}
+
+const longDay = (date: string) => localDate(date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+
+/** One line per meter Octopus lists for a fuel, to compare with the serial number on the meter itself. */
+export function meterLines(fuel: Fuel, e: Energy): string[] {
+  return (e[fuel].meters ?? []).map(
+    (m) => `${fuel === 'gas' ? 'Gas' : 'Electricity'} meter ending ${m.ending}: ${m.latest ? `last reading ${longDay(m.latest)}` : 'no readings in the last two weeks'}`
+  );
 }
 
 const ERRORS: Record<string, string> = {
@@ -110,7 +121,7 @@ class EnergyStore {
     const saved = this.available ? load() : null;
     if (saved) {
       this.data = saved.data;
-      this.at = saved.at;
+      this.at = saved.data.gas.meters ? saved.at : 0; // saved before meters were listed: fetch again
       this.on = true;
     }
     this.refresh();

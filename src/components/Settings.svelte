@@ -4,7 +4,7 @@
   import { photos, MAX_PHOTOS } from '../lib/photos.svelte';
   import { todoist, DEFAULT_FILTER } from '../lib/todoist.svelte';
   import { weather } from '../lib/weather.svelte';
-  import { energy, fuelNote } from '../lib/energy.svelte';
+  import { energy, fuelNote, meterLines } from '../lib/energy.svelte';
   let octKey = $state('');
   let octAccount = $state('');
   async function connectEnergy() {
@@ -104,6 +104,7 @@
   {:else}
     {#if energy.data}
       <p>Connected. {fuelNote('electricity', energy.data)} {fuelNote('gas', energy.data)}</p>
+      <ul class="meters">{#each [...meterLines('electricity', energy.data), ...meterLines('gas', energy.data)] as line, i (i)}<li>{line}</li>{/each}</ul>
     {:else}
       <p>
         Shows what your energy costs each day. In your Octopus account on the web, find your API key and your account number (it starts with A-),
@@ -157,6 +158,7 @@
   p { margin: 0 0 10px; font-size: 15px; }
   .field { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--soft); margin-bottom: 8px; }
   .field input, .field textarea { font: inherit; font-size: 16px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  .meters { margin: 0 0 10px; padding-left: 20px; font-size: 14px; color: var(--soft); }
   .note { margin-top: 8px; color: var(--soft); }
   .person { display: flex; gap: 10px; align-items: center; margin: 6px 0; }
   .person input[type='text'] { flex: 1; font-size: 16px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }

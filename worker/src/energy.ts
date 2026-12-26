@@ -40,6 +40,8 @@ export interface FuelStatus {
   meter: boolean;
   /** London date of the newest reading in the last couple of weeks. */
   latest: string | null;
+  /** Every meter Octopus lists, so that a swapped meter can be told from its replacement. */
+  meters: { ending: string; latest: string | null }[];
 }
 
 export interface Energy {
@@ -159,7 +161,7 @@ async function readFuel(apiKey: string, fuel: Fuel, points: Point[], dates: stri
   const from = londonMidnight(dates[0]);
   const to = londonMidnight(plusDays(dates[dates.length - 1], 1));
   const query = new URLSearchParams({ period_from: new Date(from).toISOString(), period_to: new Date(to).toISOString(), page_size: '1500' }).toString();
-  const status: FuelStatus = { meter: points.some((p) => p.meters?.length), latest: null };
+  const status: FuelStatus = { meter: points.some((p) => p.meters?.length), latest: null, meters: [] };
 
   for (const p of points) {
     const id = encodeURIComponent((fuel === 'gas' ? p.mprn : p.mpan) ?? '');
@@ -171,7 +173,12 @@ async function readFuel(apiKey: string, fuel: Fuel, points: Point[], dates: stri
         if (e instanceof OctopusError && e.code === 'octopus_account') return { results: [] }; // no readings for this meter
         throw e;
       });
-      for (const x of r.results ?? []) readings.set(Date.parse(x.interval_start), x.consumption);
+      const results = r.results ?? [];
+      for (const x of results) readings.set(Date.parse(x.interval_start), x.consumption);
+      status.meters.push({
+        ending: m.serial_number.slice(-4),
+        latest: results.length ? dateIn.format(Math.max(...results.map((x) => Date.parse(x.interval_start)))) : null
+      });
     }
     if (!readings.size) continue;
     const latest = dateIn.format(Math.max(...readings.keys()));

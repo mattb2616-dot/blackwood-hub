@@ -103,6 +103,13 @@ export class SampleSource implements DataSource {
     return null;
   }
 
+  /** Energy needs a signed-in family account. */
+  async energyBox() {
+    return null;
+  }
+
+  async saveEnergyBox() {}
+
   async list(kind: ListKind) {
     return structuredClone(this.lists[kind]);
   }

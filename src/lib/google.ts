@@ -46,6 +46,8 @@ export const LIST_NAMES: Record<ListKind, string> = { shop: 'Shopping', jobs: 'J
 const RUNS_LIST = 'Running plan';
 /** The Google Tasks list that shares the Christmas dinner timer between screens, as one task (see dinner.ts). */
 const DINNER_LIST = 'Christmas dinner timer';
+/** The Google Tasks list that shares the locked Octopus login between screens, as one task (see energy.svelte.ts). */
+const ENERGY_LIST = 'Energy';
 
 let gisLoaded: Promise<void> | null = null;
 function loadGis(): Promise<void> {
@@ -356,6 +358,23 @@ export class GoogleSource implements DataSource {
     const body = JSON.stringify({ title: 'Used by Blackwood Hub, please leave', notes: text });
     if (this.dinnerTask) await this.api(`${url}/${this.dinnerTask}`, { method: 'PATCH', body });
     else this.dinnerTask = (await this.api<{ id: string }>(url, { method: 'POST', body })).id;
+  }
+
+  async energyBox(): Promise<string | null> {
+    const list = await this.findList(ENERGY_LIST);
+    if (!list) return null;
+    const boxes = (await this.allTasks(list)).filter((t) => t.notes?.startsWith('v1.'));
+    return boxes.sort((a, b) => b.updated.localeCompare(a.updated))[0]?.notes?.trim() ?? null;
+  }
+
+  async saveEnergyBox(box: string | null) {
+    const found = await this.findList(ENERGY_LIST);
+    if (!found && !box) return;
+    const list = found ?? (await this.createList(ENERGY_LIST));
+    const url = `https://tasks.googleapis.com/tasks/v1/lists/${list}/tasks`;
+    const old = (await this.allTasks(list)).filter((t) => t.notes?.startsWith('v1.'));
+    if (box) await this.api(url, { method: 'POST', body: JSON.stringify({ title: 'Used by Blackwood Hub, please leave', notes: box }) });
+    for (const t of old) await this.api(`${url}/${t.id}`, { method: 'DELETE' });
   }
 
   async list(kind: ListKind): Promise<ListItem[]> {

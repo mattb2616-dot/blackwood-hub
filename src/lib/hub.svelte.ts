@@ -31,6 +31,8 @@ interface Settings {
 }
 
 const SETTINGS_KEY = 'bh-settings';
+/** How far ahead to read the calendar. The page shows a week of events, but each bin comes round only every 2 to 4 weeks. */
+const DAYS_AHEAD = 28;
 const REFRESH_MS = 5 * 60_000;
 
 function loadSettings(): Settings {
@@ -134,7 +136,7 @@ class Hub {
       this.rawPeople = people;
       const from = startOfDay(new Date());
       const [events, shop, jobs, runs] = await Promise.all([
-        this.source.events(from, addDays(from, 7), this.people),
+        this.source.events(from, addDays(from, DAYS_AHEAD), this.people),
         this.source.list('shop'),
         this.source.list('jobs'),
         // The plan is an extra: if it can't be read, keep the last one and show everything else.

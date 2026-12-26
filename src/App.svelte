@@ -4,6 +4,7 @@
   import Clock from './components/Clock.svelte';
   import Time from './components/Time.svelte';
   import Today from './components/Today.svelte';
+  import Bins from './components/Bins.svelte';
   import Week from './components/Week.svelte';
   import List from './components/List.svelte';
   import Heating from './components/Heating.svelte';
@@ -67,7 +68,7 @@
     {#if wall}<Voice inline /><button class="gear" onclick={() => (settingsOpen = true)} aria-label="Settings">⚙</button>{/if}
   </div>
   {#if gameSeason && !wall}<div class="half"><GameTile game="christmas" /></div><div class="half"><GameTile game="poo" /></div>{/if}
-  <div style:grid-area={wall ? "today" : null}><Today /></div>
+  <div style:grid-area={wall ? "today" : null} class="stack"><Today /><Bins /></div>
   <div style:grid-area={wall ? "jobs" : null} class="stack half"><List kind="jobs" />{#if todoist.on && !narrow}<MyTasks />{/if}</div>
   <div style:grid-area={wall ? "shop" : null} class="half"><List kind="shop" /></div>
   {#if todoist.on && narrow}<div><MyTasks /></div>{/if}
@@ -108,6 +109,7 @@
   .stack { gap: 12px; }
   main.phone .stack > :global(.tile) { flex: none; }
   main.wall .stack > :global(.tile) { min-height: 0; flex-basis: 0; }
+  main.wall .stack > :global(.tile.bins) { flex: none; }
   .headwrap { flex-direction: row !important; align-items: center; gap: 8px 20px; flex-wrap: wrap; }
   .headwrap > :global(.head) { flex: 1 0 300px; }
   .gear { border: 0; background: none; color: var(--soft); font-size: 26px; width: 48px; height: 48px; }

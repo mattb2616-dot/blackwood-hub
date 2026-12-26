@@ -8,6 +8,7 @@ The Blackwood family dashboard: today's plans, the week ahead, a shared shopping
 - **Shopping and To-dos lists:** stored in Google Tasks (lists called "Shopping" and "Jobs", created on first use), so they also work from the Google Tasks app. Paste several lines into the add box and each line becomes its own item.
 - **Voice:** tap the mic and say "add milk to the shopping list" (Chrome on Android).
 - **Weather:** the next six hours and tomorrow's forecast in the top bar, for a postcode set in Settings. From the Met Office, see [docs/weather.md](docs/weather.md).
+- **Bins:** the next collection and the ones after it, with a "Put out tonight" reminder the day before. Read from calendar events named like "Grey bin collection", which is what Renfrewshire Council's calendar download creates.
 - **Matt’s runs this week:** the current week of a running plan, pasted in Settings > Running plan and kept in the family Google account. The format is at the top of `src/lib/runs.ts`.
 - **Electricity and gas:** yesterday's cost, a bar for each of the last seven days and the change on the week before, from Octopus Energy. Set up once in Settings, see [docs/energy.md](docs/energy.md).
 - **Christmas game:** adding and letter tracing for young children, at `games/christmas/`, linked from the home screen 18–26 December. A plain page of its own that runs in browsers back to Chrome 49. The letter sounds are `sounds/a.mp3` to `z.mp3`; `docs/split-letter-sounds.py` cuts them from one a-to-z recording.

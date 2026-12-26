@@ -29,12 +29,12 @@ describe('auth worker', () => {
   });
 
   it('exchanges a code and hands back a locked key, then refreshes with it', async () => {
-    const f = fakeGoogle({ access_token: 'a1', expires_in: 3599, refresh_token: 'r1' });
+    const f = fakeGoogle({ access_token: 'a1', expires_in: 3599, refresh_token: 'refresh-token-1' });
     const r = await post('/exchange', { code: 'c', redirect_uri: `${ORIGIN}/blackwood-hub/` });
     const body = (await r.json()) as { access_token: string; key: string };
     expect(r.status).toBe(200);
     expect(body.access_token).toBe('a1');
-    expect(body.key).not.toContain('r1');
+    expect(body.key).not.toContain('refresh-token-1');
     const sent = new URLSearchParams(String((f.mock.calls[0] as unknown[])[1] && ((f.mock.calls[0] as unknown[])[1] as RequestInit).body));
     expect(sent.get('redirect_uri')).toBe(`${ORIGIN}/blackwood-hub/`);
     expect(sent.get('client_secret')).toBe('secret');
@@ -44,7 +44,7 @@ describe('auth worker', () => {
     expect(r2.status).toBe(200);
     expect(((await r2.json()) as { access_token: string }).access_token).toBe('a2');
     const sent2 = new URLSearchParams(String(((g.mock.calls[0] as unknown[])[1] as RequestInit).body));
-    expect(sent2.get('refresh_token')).toBe('r1');
+    expect(sent2.get('refresh_token')).toBe('refresh-token-1');
   });
 
   it('only sends Google back to the calling site', async () => {
@@ -53,7 +53,7 @@ describe('auth worker', () => {
   });
 
   it('says 401 when Google has revoked access', async () => {
-    const box = await seal(await importKey(env.ENC_KEY), 'r1');
+    const box = await seal(await importKey(env.ENC_KEY), 'refresh-token-1');
     fakeGoogle({ error: 'invalid_grant' }, 400);
     expect((await post('/refresh', { key: box })).status).toBe(401);
   });

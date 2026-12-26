@@ -38,7 +38,6 @@ export default defineConfig({
         // The games are pages of their own, not part of the app.
         navigateFallbackDenylist: [/\/games\//],
         runtimeCaching: [],
-        importScripts: ['reminders-sw.js'],
         // Phones never use the old-browser files, so don't download them.
         globIgnores: ['**/*legacy*', 'fridge.html', 'games/**']
       }

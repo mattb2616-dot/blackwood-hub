@@ -17,10 +17,6 @@
   import { energy } from './lib/energy.svelte';
   import Weather from './components/Weather.svelte';
   import { weather } from './lib/weather.svelte';
-  import { dinner } from './lib/dinner.svelte';
-  import Dinner from './components/Dinner.svelte';
-  import DinnerAlert from './components/DinnerAlert.svelte';
-  import DinnerTile from './components/DinnerTile.svelte';
   import GameTile from './components/GameTile.svelte';
   import AddEvent from './components/AddEvent.svelte';
   import { todoist } from './lib/todoist.svelte';
@@ -33,6 +29,12 @@
   // One column. My tasks goes below Shopping here, so that it doesn't push Shopping down; elsewhere it sits under To-dos.
   const narrow = $derived(!wall && width < 600);
 
+  /** The children's Christmas games are offered 18 to 26 December. */
+  const gameSeason = $derived.by(() => {
+    const d = hub.updated ?? new Date();
+    return d.getMonth() === 11 && d.getDate() >= 18 && d.getDate() <= 26;
+  });
+
   const AREAS: Record<string, string> = {
     planner: '"head head head head" "today week week shop" "today week week jobs" "heat music photo jobs"',
     kitchen: '"head head head head" "today shop jobs photo" "today shop jobs photo" "heat music week week"',
@@ -42,15 +44,11 @@
   onMount(() => {
     hub.start().then(() => energy.start());
     weather.start();
-    dinner.start();
   });
 </script>
 
 <svelte:window bind:innerWidth={width} bind:innerHeight={height} />
 
-{#if dinner.open}
-<Dinner />
-{:else}
 {#if !wall}
   <header>
     <Time />
@@ -65,10 +63,10 @@
   <div style:grid-area={wall ? "head" : null} class="headwrap">
     <Clock time={wall} />
     <Weather onsetup={() => (settingsOpen = true)} />
-    {#if wall && dinner.inSeason}<DinnerTile compact /><GameTile game="christmas" compact /><GameTile game="poo" compact />{/if}
+    {#if wall && gameSeason}<GameTile game="christmas" compact /><GameTile game="poo" compact />{/if}
     {#if wall}<Voice inline /><button class="gear" onclick={() => (settingsOpen = true)} aria-label="Settings">⚙</button>{/if}
   </div>
-  {#if dinner.inSeason && !wall}<div><DinnerTile /></div><div class="half"><GameTile game="christmas" /></div><div class="half"><GameTile game="poo" /></div>{/if}
+  {#if gameSeason && !wall}<div class="half"><GameTile game="christmas" /></div><div class="half"><GameTile game="poo" /></div>{/if}
   <div style:grid-area={wall ? "today" : null}><Today /></div>
   <div style:grid-area={wall ? "jobs" : null} class="stack half"><List kind="jobs" />{#if todoist.on && !narrow}<MyTasks />{/if}</div>
   <div style:grid-area={wall ? "shop" : null} class="half"><List kind="shop" /></div>
@@ -83,12 +81,9 @@
   <p class="sample">Showing sample data. {#if hub.canConnect}<button onclick={() => hub.connect()}>Connect Google</button>{/if}</p>
 {/if}
 
-{/if}
-
-{#if !wall || dinner.open}<Voice />{/if}
+{#if !wall}<Voice />{/if}
 <Settings bind:open={settingsOpen} />
 <AddEvent />
-<DinnerAlert />
 
 <style>
   header { background: var(--acc); color: #fff; display: flex; align-items: center; gap: 14px; padding: max(8px, env(safe-area-inset-top)) 16px 8px; position: sticky; top: 0; z-index: 5; }

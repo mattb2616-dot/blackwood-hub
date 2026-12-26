@@ -44,8 +44,6 @@ export const LIST_NAMES: Record<ListKind, string> = { shop: 'Shopping', jobs: 'J
 
 /** The Google Tasks list that holds the running plan (see runs.ts); created when a plan is saved. */
 const RUNS_LIST = 'Running plan';
-/** The Google Tasks list that shares the Christmas dinner timer between screens, as one task (see dinner.ts). */
-const DINNER_LIST = 'Christmas dinner timer';
 /** The Google Tasks list that shares the locked Octopus login between screens, as one task (see energy.svelte.ts). */
 const ENERGY_LIST = 'Energy';
 
@@ -203,8 +201,6 @@ export class GoogleSource implements DataSource {
   readonly kind = 'google' as const;
   private listIds: Partial<Record<ListKind, string>> = {};
   private runsList: string | undefined;
-  private dinnerList: string | undefined;
-  private dinnerTask: string | undefined;
 
   constructor(private token: string) {}
 
@@ -337,27 +333,6 @@ export class GoogleSource implements DataSource {
     // Add the new weeks before removing the old ones, so a dropped connection never loses the plan. One at a time: Google limits bursts.
     for (const w of weeks) await this.api(url, { method: 'POST', body: JSON.stringify(weekToTask(w)) });
     for (const t of old) await this.api(`${url}/${t.id}`, { method: 'DELETE' });
-  }
-
-  async dinner(): Promise<string[]> {
-    this.dinnerList ??= await this.findList(DINNER_LIST);
-    if (!this.dinnerList) return [];
-    // By id, so that if two screens each made a task at the same moment, both go on to save to the same one.
-    const tasks = (await this.allTasks(this.dinnerList)).filter((t) => t.notes).sort((a, b) => a.id.localeCompare(b.id));
-    this.dinnerTask = tasks[0]?.id;
-    return tasks.map((t) => t.notes!);
-  }
-
-  async dinnerHome(): Promise<string> {
-    return (this.dinnerList ??= (await this.findList(DINNER_LIST)) ?? (await this.createList(DINNER_LIST)));
-  }
-
-  async saveDinner(text: string) {
-    const list = await this.dinnerHome();
-    const url = `https://tasks.googleapis.com/tasks/v1/lists/${list}/tasks`;
-    const body = JSON.stringify({ title: 'Used by Blackwood Hub, please leave', notes: text });
-    if (this.dinnerTask) await this.api(`${url}/${this.dinnerTask}`, { method: 'PATCH', body });
-    else this.dinnerTask = (await this.api<{ id: string }>(url, { method: 'POST', body })).id;
   }
 
   async energyBox(): Promise<string | null> {

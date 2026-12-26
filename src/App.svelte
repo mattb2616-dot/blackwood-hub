@@ -13,6 +13,8 @@
   import Settings from './components/Settings.svelte';
   import MyTasks from './components/MyTasks.svelte';
   import Runs from './components/Runs.svelte';
+  import Energy from './components/Energy.svelte';
+  import { energy } from './lib/energy.svelte';
   import Weather from './components/Weather.svelte';
   import { weather } from './lib/weather.svelte';
   import { dinner } from './lib/dinner.svelte';
@@ -38,7 +40,7 @@
   };
 
   onMount(() => {
-    hub.start();
+    hub.start().then(() => energy.start());
     weather.start();
     dinner.start();
   });
@@ -71,8 +73,8 @@
   <div style:grid-area={wall ? "jobs" : null} class="stack half"><List kind="jobs" />{#if todoist.on && !narrow}<MyTasks />{/if}</div>
   <div style:grid-area={wall ? "shop" : null} class="half"><List kind="shop" /></div>
   {#if todoist.on && narrow}<div><MyTasks /></div>{/if}
-  <div style:grid-area={wall ? "week" : null} class="stack"><Week />{#if hub.runs.length}<Runs />{/if}</div>
-  <div style:grid-area={wall ? "heat" : null}><Heating /></div>
+  <div style:grid-area={wall ? "week" : null} class="stack"><Week />{#if hub.runs.length}<Runs />{/if}{#if energy.data && !wall}<Energy />{/if}</div>
+  <div style:grid-area={wall ? "heat" : null}>{#if energy.data && wall}<Energy />{:else}<Heating />{/if}</div>
   <div style:grid-area={wall ? "music" : null}><Music /></div>
   <div style:grid-area={wall ? "photo" : null}><Photos /></div>
 </main>

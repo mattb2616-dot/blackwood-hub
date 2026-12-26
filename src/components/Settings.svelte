@@ -4,6 +4,12 @@
   import { photos, MAX_PHOTOS } from '../lib/photos.svelte';
   import { todoist, DEFAULT_FILTER } from '../lib/todoist.svelte';
   import { weather } from '../lib/weather.svelte';
+  import { energy, fuelNote } from '../lib/energy.svelte';
+  let octKey = $state('');
+  let octAccount = $state('');
+  async function connectEnergy() {
+    if (await energy.connect(octKey, octAccount)) octKey = '';
+  }
   let postcode = $state(weather.place?.postcode ?? '');
   let tdToken = $state(todoist.saved?.token ?? '');
   let tdFilter = $state(todoist.saved?.filter ?? DEFAULT_FILTER);
@@ -91,6 +97,27 @@
     {#if hub.runs.length}<button class="rbtn" disabled={planBusy} onclick={() => savePlan('')}>Remove plan</button>{/if}
   </div>
   {#if planNote}<p class="note" role="status">{planNote}</p>{/if}
+
+  <h4>Electricity and gas (Octopus)</h4>
+  {#if !energy.available}
+    <p>Shows what your energy costs each day. Connect Google first: the setup is shared with every screen on that account.</p>
+  {:else}
+    {#if energy.data}
+      <p>Connected. {fuelNote('electricity', energy.data)} {fuelNote('gas', energy.data)}</p>
+    {:else}
+      <p>
+        Shows what your energy costs each day. In your Octopus account on the web, find your API key and your account number (it starts with A-),
+        and paste them here once. They’re locked before being saved to the family Google account, so every screen can use them.
+      </p>
+    {/if}
+    <label class="field">Octopus API key <input type="password" bind:value={octKey} autocomplete="off" placeholder="sk_live_…" /></label>
+    <label class="field">Account number <input type="text" bind:value={octAccount} autocomplete="off" autocapitalize="characters" placeholder="A-1234ABCD" /></label>
+    <div class="row">
+      <button class="rbtn on" disabled={energy.busy || !octKey.trim() || !octAccount.trim()} onclick={connectEnergy}>{energy.busy ? 'Checking…' : energy.on ? 'Update' : 'Connect Octopus'}</button>
+      {#if energy.on}<button class="rbtn" disabled={energy.busy} onclick={() => energy.disconnect()}>Turn off</button>{/if}
+    </div>
+    {#if energy.error}<p class="note" role="status">{energy.error}</p>{/if}
+  {/if}
 
   <h4>Weather</h4>
   <p>

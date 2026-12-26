@@ -1,5 +1,6 @@
 import { importKey, open, seal } from './crypto';
 import { handleAlexa } from './alexa';
+import { OctopusError, readEnergy, type Login } from './energy';
 
 export { Reminders } from './reminders';
 
@@ -10,6 +11,8 @@ export { Reminders } from './reminders';
  *   POST /alexa                                                  the private Alexa skill (see alexa.ts)
  *   POST /weather  {lat, lon, hourly?}  ->  the Met Office DataHub daily or hourly forecast (site-specific), using MET_OFFICE_API_KEY
  *   POST /push/... {key, home}  ->  oven timer notifications (see reminders.ts). "home" is the family's Google Tasks list for the timer
+ *   POST /energy/connect {key, api_key, account}  ->  {energy, box}   checks an Octopus key and hands it back locked
+ *   POST /energy  {key, box}  ->  {energy}                       daily electricity and gas costs (see energy.ts)
  * "key" is the device's Google refresh token, locked with ENC_KEY. Nothing is stored here, except by the reminders.
  * To cut every device off, remove Blackwood Hub at myaccount.google.com/permissions.
  */
@@ -25,6 +28,9 @@ export interface Env {
   /** One store per family (reminders.ts). */
   REMINDERS?: { idFromName(name: string): unknown; get(id: unknown): { fetch(url: string, init: RequestInit): Promise<Response> } };
 }
+
+/** Marks a locked Octopus login, so it can't be mistaken for a locked Google key. */
+const OCTOPUS = 'octopus:';
 
 const MET_OFFICE = 'https://data.hub.api.metoffice.gov.uk/sitespecific/v0/point';
 
@@ -101,7 +107,7 @@ export default {
     if (req.method === 'OPTIONS') return reply(null, 204, origin);
     if (req.method !== 'POST') return reply({ error: 'method_not_allowed' }, 405, origin);
 
-    let input: { code?: string; key?: string; redirect_uri?: string; lat?: unknown; lon?: unknown; hourly?: unknown; home?: unknown };
+    let input: { code?: string; key?: string; redirect_uri?: string; lat?: unknown; lon?: unknown; hourly?: unknown; home?: unknown; api_key?: unknown; account?: unknown; box?: unknown };
     try {
       input = await req.json();
     } catch {
@@ -128,6 +134,29 @@ export default {
       const { key: _, home, ...rest } = input;
       const res = await env.REMINDERS.get(env.REMINDERS.idFromName(home as string)).fetch(`https://reminders${path}`, { method: 'POST', body: JSON.stringify(rest) });
       return reply(await res.json(), res.status, origin);
+    }
+
+    if ((path === '/energy' || path === '/energy/connect') && typeof input.key === 'string') {
+      if (!(await open(key, input.key))) return reply({ error: 'bad_key' }, 401, origin);
+      let login: Login;
+      if (path === '/energy/connect') {
+        const { api_key, account } = input;
+        if (typeof api_key !== 'string' || !/^[\w-]{10,200}$/.test(api_key)) return reply({ error: 'octopus_login' }, 422, origin);
+        if (typeof account !== 'string' || !/^A-[0-9A-Z]{6,12}$/.test(account)) return reply({ error: 'octopus_account' }, 422, origin);
+        login = { apiKey: api_key, account };
+      } else {
+        const saved = typeof input.box === 'string' ? await open(key, input.box) : null;
+        if (!saved?.startsWith(OCTOPUS)) return reply({ error: 'bad_box' }, 422, origin);
+        login = JSON.parse(saved.slice(OCTOPUS.length));
+      }
+      try {
+        const energy = await readEnergy(login);
+        const box = path === '/energy/connect' ? await seal(key, OCTOPUS + JSON.stringify(login)) : undefined;
+        return reply({ energy, box }, 200, origin);
+      } catch (e) {
+        if (e instanceof OctopusError) return reply({ error: e.code }, e.status, origin);
+        return reply({ error: 'octopus_failed' }, 502, origin);
+      }
     }
 
     if (path === '/exchange' && typeof input.code === 'string') {

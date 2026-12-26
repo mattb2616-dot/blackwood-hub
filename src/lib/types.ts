@@ -60,4 +60,8 @@ export interface DataSource {
   saveDinner(text: string): Promise<void>;
   /** Names the family for dinner notifications; null when there's no shared account. */
   dinnerHome(): Promise<string | null>;
+  /** The family's locked Octopus login, or null if energy isn't set up (see energy.svelte.ts). */
+  energyBox(): Promise<string | null>;
+  /** Null removes it. */
+  saveEnergyBox(box: string | null): Promise<void>;
 }

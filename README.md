@@ -12,7 +12,7 @@ The Blackwood family dashboard: today's plans, the week ahead, a shared shopping
 - **Matt’s runs this week:** the current week of a running plan, pasted in Settings > Running plan and kept in the family Google account. The format is at the top of `src/lib/runs.ts`.
 - **Electricity and gas:** yesterday's cost, a bar for each of the last seven days and the change on the week before, from Octopus Energy. Set up once in Settings, see [docs/energy.md](docs/energy.md).
 - **Christmas game:** adding and letter tracing for young children, at `games/christmas/`, linked from the home screen 18–26 December. A plain page of its own that runs in browsers back to Chrome 49. The letter sounds are `sounds/a.mp3` to `z.mp3`; `docs/split-letter-sounds.py` cuts them from one a-to-z recording.
-- **Reindeer poo patrol:** a silly catching game for young children, at `games/reindeer-poo/`, linked beside the Christmas game. Ten levels, an endless mode and power-ups. One plain page that runs in browsers back to Chrome 49.
+- **Reindeer poo patrol:** a silly catching game for young children, at `games/reindeer-poo/`, linked from the home screen all year. Ten levels, an endless mode and power-ups. One plain page that runs in browsers back to Chrome 49.
 - **Layouts:** phone layout, plus three wall-screen layouts (Planner, Kitchen, Calm) chosen in Settings.
 - **Sample data:** until Google is connected, the app shows realistic sample data.
 
